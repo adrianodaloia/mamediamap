@@ -1,0 +1,1114 @@
+<!doctype html>
+<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mappa Master Media and Communication Europe - versione pulita e coerente</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@300;400;500;700&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js">
+// Enhanced country circles
+function countryRadius(count){
+  return Math.max(18, Math.sqrt(count) * 6);
+}
+
+</script>
+<style>
+:root{
+--light-blue:#D0D8E5;
+--blue:#3461AA;
+--main-blue:#1C355D;
+--dark-blue:#1C355D;
+--orange:#CD623A;
+--light-gray:#E0E2E3;
+--mid-gray:#9BA2A7;
+--dark-gray:#555E64;
+--bg:#F4F7FB;
+--panel:#FFFFFF;
+--text:#172642;
+--muted:#555E64;
+--line:#DCE2EA;
+--shadow:0 10px 30px rgba(23,38,66,.12);
+}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  font-family:'Rubik',system-ui,Segoe UI,Roboto,Arial,sans-serif;
+  background:var(--bg);
+  color:var(--text);
+}
+header{
+  padding:28px 34px 24px;
+  background:linear-gradient(120deg,#1C355D,#3461AA);
+  color:#fff;
+  box-shadow:0 8px 22px rgba(23,38,66,.25);
+}
+h1{margin:0 0 8px;font-size:clamp(26px,3vw,42px);font-weight:700;letter-spacing:-.02em}
+.subtitle{color:#E0E2E3;line-height:1.45;font-size:16px}
+.subtitle span{font-size:13px;color:#D0D8E5}
+
+.wrap{
+  display:grid;
+  grid-template-columns:340px 1fr;
+  gap:22px;
+  padding:22px;
+  min-height:calc(100vh - 118px);
+}
+aside{
+  background:var(--panel);
+  border:1px solid var(--line);
+  border-radius:14px;
+  padding:18px;
+  overflow:auto;
+  max-height:calc(100vh - 162px);
+  box-shadow:var(--shadow);
+}
+#map{
+  min-height:calc(100vh - 162px);
+  border-radius:14px;
+  border:1px solid var(--line);
+  box-shadow:var(--shadow);
+  overflow:hidden;
+  background:#EAF2FA;
+}
+.kpis{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:14px;
+  margin:0 0 16px;
+}
+.kpi{
+  border:1px solid var(--line);
+  border-radius:14px;
+  padding:18px;
+  min-height:104px;
+  background:linear-gradient(135deg,#1C355D,#3461AA);
+  color:#fff;
+  box-shadow:0 8px 20px rgba(23,38,66,.18);
+}
+.kpi:nth-child(2){
+  background:linear-gradient(135deg,#EDF5FF,#D8E7FA);
+  color:var(--main-blue);
+}
+.kpi b{font-size:38px;line-height:1;display:block;font-weight:700;letter-spacing:-.03em}
+.kpi span{display:block;margin-top:10px;color:inherit;font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.02em}
+.controls{display:grid;gap:12px;margin:14px 0 16px}
+input,select{
+  width:100%;
+  padding:12px 13px;
+  border:1px solid var(--line);
+  border-radius:9px;
+  background:#fff;
+  color:var(--text);
+  font-family:'Rubik',system-ui,Segoe UI,Roboto,Arial,sans-serif;
+  box-shadow:0 1px 0 rgba(23,38,66,.03);
+}
+input::placeholder{color:var(--mid-gray)}
+select{cursor:pointer}
+button{
+  border:1px solid var(--line);
+  color:var(--main-blue);
+  background:#fff;
+  border-radius:9px;
+  padding:10px 13px;
+  cursor:pointer;
+  font-family:'Rubik',system-ui,Segoe UI,Roboto,Arial,sans-serif;
+  font-weight:600;
+}
+button.active{
+  background:var(--main-blue);
+  border-color:var(--main-blue);
+  color:#fff;
+}
+.tabs{
+  display:flex;
+  gap:10px;
+  margin:12px 0 14px;
+}
+.tabs button{flex:1}
+.stats{display:none}
+.list{display:grid;gap:10px}
+.item{
+  background:#fff;
+  border:1px solid var(--line);
+  border-radius:12px;
+  padding:13px;
+  cursor:pointer;
+  box-shadow:0 4px 14px rgba(23,38,66,.06);
+}
+.item:hover{border-color:var(--blue);box-shadow:0 6px 18px rgba(52,97,170,.18)}
+.program{font-weight:700;font-size:14px;color:var(--dark-blue);line-height:1.25}
+.uni{color:var(--dark-gray);font-size:13px;margin-top:5px}
+.meta{color:var(--muted);font-size:12px;margin-top:4px;line-height:1.45}
+.badge{
+  display:inline-block;
+  margin:9px 6px 0 0;
+  padding:4px 8px;
+  border-radius:6px;
+  background:#EFF4FB;
+  color:var(--main-blue);
+  font-size:11px;
+  font-weight:600;
+}
+.badge:last-child{
+  background:#FCEDE7;
+  color:var(--orange);
+}
+.leaflet-container{
+  font-family:'Rubik',system-ui,Segoe UI,Roboto,Arial,sans-serif;
+  background:#F7F7F7;
+}
+.leaflet-tile{filter:grayscale(100%) brightness(.92) contrast(.95);}
+.leaflet-control-zoom a{
+  color:var(--main-blue)!important;
+  border-color:var(--line)!important;
+}
+.leaflet-popup-content{font-family:'Rubik',system-ui,Segoe UI,Roboto,Arial,sans-serif;min-width:250px}
+.popup-title{font-weight:700;font-size:14px;margin-bottom:5px;color:var(--dark-blue)}
+.popup-meta{color:var(--dark-gray);margin-bottom:9px;line-height:1.4}
+.popup-link{color:var(--blue);font-weight:700;text-decoration:none}
+.leaflet-marker-icon{filter:none;}
+@media(max-width:980px){
+  .wrap{grid-template-columns:1fr}
+  aside{max-height:none}
+  #map{min-height:58vh}
+}
+
+.country-count-label{
+background:transparent;
+border:none;
+box-shadow:none;
+color:#FFFFFF;
+font-family:'Rubik',sans-serif;
+font-weight:700;
+font-size:14px;
+text-align:center;
+}
+
+
+/* Mappa flat: mari bianchi, terre grigio chiaro, soli confini nazionali */
+.leaflet-tile-pane{display:none!important;}
+.country-italy{fill:#C9CDD1;fill-opacity:1;stroke:#FFFFFF;stroke-width:1.25;stroke-opacity:1;}
+.country-land{
+  fill:#E0E2E3;
+  fill-opacity:1;
+  stroke:#FFFFFF;
+  stroke-width:1.25;
+  stroke-opacity:1;
+}
+.country-name-it{
+  background:transparent;
+  border:none;
+  box-shadow:none;
+  color:#555E64;
+  font-family:'Rubik',sans-serif;
+  font-size:12px;
+  font-weight:500;
+  text-align:center;
+  text-shadow:0 1px 2px rgba(255,255,255,.95), 0 -1px 2px rgba(255,255,255,.95);
+  pointer-events:none;
+}
+
+
+/* Etichette università accanto ai pin */
+.university-pin-label{
+  background:rgba(255,255,255,.86);
+  border:1px solid rgba(208,216,229,.85);
+  border-radius:5px;
+  box-shadow:0 2px 8px rgba(23,38,66,.10);
+  color:#1C355D;
+  font-family:'Rubik',sans-serif;
+  font-size:10.5px;
+  font-weight:600;
+  line-height:1.15;
+  padding:3px 5px;
+  white-space:normal;
+  pointer-events:none;
+}
+.filter-group-title{
+  margin:4px 0 -3px;
+  color:#1C355D;
+  font-size:12px;
+  font-weight:700;
+  text-transform:uppercase;
+  letter-spacing:.03em;
+}
+
+
+.item.active-item{
+  border-color:#CD623A!important;
+  box-shadow:0 8px 22px rgba(205,98,58,.26)!important;
+}
+.active-pin-icon{
+  filter: hue-rotate(145deg) saturate(1.8) brightness(1.05);
+}
+
+
+/* Nasconde attribution Leaflet e badge/flag in basso a destra */
+.leaflet-control-attribution,
+.leaflet-bottom.leaflet-right{
+  display:none!important;
+}
+
+
+/* Schede corsi: layout compatto e pill informative */
+.item{
+  position:relative;
+  padding:14px 14px 14px 14px;
+  border-radius:14px;
+  background:#fff;
+  border:1px solid #DCE2EA;
+  box-shadow:0 4px 14px rgba(23,38,66,.06);
+}
+.item .program{
+  font-weight:700;
+  font-size:14px;
+  color:#1C355D;
+  line-height:1.25;
+  margin-bottom:6px;
+}
+.item .uni{
+  color:#555E64;
+  font-size:13px;
+  line-height:1.35;
+  margin:0 0 10px;
+}
+.item .course-pills{
+  display:flex;
+  gap:8px;
+  flex-wrap:wrap;
+  align-items:center;
+}
+.item .pill-location{
+  display:inline-flex;
+  align-items:center;
+  padding:6px 10px;
+  border-radius:9px;
+  background:#EFF4FB;
+  color:#1C355D;
+  font-size:12px;
+  font-weight:500;
+  line-height:1;
+}
+.item .pill-type{
+  display:inline-flex;
+  align-items:center;
+  padding:6px 10px;
+  border-radius:9px;
+  background:#FCEDE7;
+  color:#CD623A;
+  font-size:12px;
+  font-weight:700;
+  line-height:1;
+}
+.item .pill-duration{
+  display:inline-flex;
+  align-items:center;
+  padding:6px 10px;
+  border-radius:9px;
+  background:#EEF1F4;
+  color:#555E64;
+  font-size:12px;
+  font-weight:600;
+  line-height:1;
+}
+.item .meta{display:none;}
+.item .badge{display:none;}
+
+
+/* Fix pill schede: località azzurra, tipologia arancione, durata grigia */
+.item .course-pills{
+  display:flex!important;
+  gap:8px!important;
+  flex-wrap:wrap!important;
+  align-items:center!important;
+}
+.item .pill-location{
+  display:inline-flex!important;
+  align-items:center!important;
+  padding:6px 10px!important;
+  border-radius:9px!important;
+  background:#EFF4FB!important;
+  color:#1C355D!important;
+  font-size:12px!important;
+  font-weight:500!important;
+  line-height:1!important;
+}
+.item .pill-type{
+  display:inline-flex!important;
+  align-items:center!important;
+  padding:6px 10px!important;
+  border-radius:9px!important;
+  background:#FCEDE7!important;
+  color:#CD623A!important;
+  font-size:12px!important;
+  font-weight:700!important;
+  line-height:1!important;
+}
+.item .pill-duration{
+  display:inline-flex!important;
+  align-items:center!important;
+  padding:6px 10px!important;
+  border-radius:9px!important;
+  background:#EEF1F4!important;
+  color:#555E64!important;
+  font-size:12px!important;
+  font-weight:600!important;
+  line-height:1!important;
+}
+
+
+/* Popup pin: stessa grafica delle schede corso */
+.leaflet-popup-content-wrapper{
+  border-radius:14px!important;
+  border:1px solid #DCE2EA!important;
+  box-shadow:0 8px 24px rgba(23,38,66,.16)!important;
+}
+.leaflet-popup-content{
+  margin:0!important;
+  min-width:260px!important;
+}
+.popup-card{
+  padding:14px;
+  background:#fff;
+  border-radius:14px;
+}
+.popup-card .program{
+  font-weight:700;
+  font-size:14px;
+  color:#1C355D;
+  line-height:1.25;
+  margin-bottom:6px;
+}
+.popup-card .uni{
+  color:#555E64;
+  font-size:13px;
+  line-height:1.35;
+  margin:0 0 10px;
+}
+.popup-card .course-pills{
+  display:flex;
+  gap:8px;
+  flex-wrap:wrap;
+  align-items:center;
+}
+.popup-card .pill-location{
+  display:inline-flex;
+  align-items:center;
+  padding:6px 10px;
+  border-radius:9px;
+  background:#EFF4FB;
+  color:#1C355D;
+  font-size:12px;
+  font-weight:500;
+  line-height:1;
+}
+.popup-card .pill-type{
+  display:inline-flex;
+  align-items:center;
+  padding:6px 10px;
+  border-radius:9px;
+  background:#FCEDE7;
+  color:#CD623A;
+  font-size:12px;
+  font-weight:700;
+  line-height:1;
+}
+.popup-card .pill-duration{
+  display:inline-flex;
+  align-items:center;
+  padding:6px 10px;
+  border-radius:9px;
+  background:#EEF1F4;
+  color:#555E64;
+  font-size:12px;
+  font-weight:600;
+  line-height:1;
+}
+
+
+/* Linea arancione alla base dell'intestazione */
+header{
+  border-bottom:8px solid #CD623A!important;
+}
+
+
+.item .program a,
+.popup-card .program a{color:#1C355D;text-decoration:none;}
+.item .program a:hover,
+.popup-card .program a:hover{color:#CD623A;text-decoration:underline;text-underline-offset:2px;}
+
+</style></head>
+<body><header><h1>Master in Media &amp; Communication in Europa</h1>
+<div class="subtitle">Mappa interattiva a cura del Corso di laurea in Comunicazione, informazione, editoria dell'Università degli studi di Bergamo<br><span>Fonti: educations.com / mastersportal.com</span></div></header>
+<div class="wrap"><aside>
+
+<div class="kpis">
+<div class="kpi"><b>233</b><span>corsi totali</span></div>
+<div class="kpi"><b id="filteredCount">233</b><span>corsi selezionati</span></div>
+</div>
+<div class="tabs">
+<button id="programMode" class="active">Corsi</button><button id="countryMode">Paesi</button></div>
+<div class="controls">
+<input id="search" type="search" placeholder="Cerca corso, università, città, paese...">
+<select id="country"><option value="">Tutti i paesi</option></select>
+<select id="degree"><option value="">Tutte le tipologie</option></select>
+<select id="duration"><option value="">Tutte le durate</option></select>
+<div class="filter-group-title">Parole chiave</div>
+<select id="keyword"><option value="">Tutte le parole chiave</option></select>
+
+</div>
+
+<div class="stats" id="stats"></div><div class="list" id="list"></div></aside><main id="map"></main></div>
+<script>
+const PROGRAMS=[{"program": "Communication and Media Studies", "university": "Eötvös Loránd University", "city": "Budapest", "country": "Ungheria", "lat": 47.4979, "lon": 19.0402, "degree": "MA", "pace": "Full time", "duration": "24 mesi", "format": "On-Campus", "language": "English", "field": "Communication and media studies", "page": "Page 1", "url": "https://www.educations.com/media-and-communication/europe?dr=2&tl=English&sf=campus,combined&deg=ma,masters,msc&d_grp=masters-degrees", "official_url": "https://study.fsv.cuni.cz/study-programs/master-programs/scm"}, {"program": "Society, Communication and Media (SCM)", "university": "Charles University", "city": "Prague", "country": "Repubblica Ceca", "lat": 50.0755, "lon": 14.4378, "degree": "Master degree", "pace": "Full time", "duration": "24 mesi", "format": "On-Campus", "language": "English", "field": "Society / communication / media", "page": "Page 1", "url": "https://www.educations.com/media-and-communication/europe?dr=2&tl=English&sf=campus,combined&deg=ma,masters,msc&d_grp=masters-degrees", "official_url": "    https://www.sh.se/english/sodertorn-university/programmes--courses/programmes/masters/masters-programme-in-media-communication-and-cultural-analysis"}, {"program": "Media, Communication and Cultural Analysis", "university": "Södertörn University", "city": "Stockholm", "country": "Svezia", "lat": 59.3293, "lon": 18.0686, "degree": "Master degree", "pace": "Full time", "duration": "24 mesi", "format": "On-Campus", "language": "English", "field": "Media / communication / cultural analysis", "page": "Page 1", "url": "https://www.educations.com/media-and-communication/europe?dr=2&tl=English&sf=campus,combined&deg=ma,masters,msc&d_grp=masters-degrees", "official_url": "https://www.sh.se/english/sodertorn-university/programmes--courses/masters-programmes/media-communication-and-cultural-analysis"}, {"program": "Media, Cultural Industries and Innovation", "university": "University of Groningen", "city": "Groningen", "country": "Paesi Bassi", "lat": 53.2194, "lon": 6.5665, "degree": "MA", "pace": "Full time", "duration": "18 mesi", "format": "On-Campus", "language": "English", "field": "Media / cultural industries / innovation", "page": "Page 1", "url": "https://www.educations.com/media-and-communication/europe?dr=2&tl=English&sf=campus,combined&deg=ma,masters,msc&d_grp=masters-degrees", "official_url": "https://international.uni.wroc.pl/en/admission-full-degree-studies/programmes-english/media-content-creation-0"}, {"program": "Media Content Creation", "university": "University of Wroclaw", "city": "Wrocław", "country": "Polonia", "lat": 51.1079, "lon": 17.0385, "degree": "Master degree", "pace": "Full time, Part time", "duration": "24 mesi", "format": "On-Campus", "language": "English", "field": "Media content creation", "page": "Page 1", "url": "https://www.educations.com/media-and-communication/europe?dr=2&tl=English&sf=campus,combined&deg=ma,masters,msc&d_grp=masters-degrees", "official_url": "https://wns.uwr.edu.pl/en/global-communication/"}, {"program": "Global Communication", "university": "University of Wroclaw", "city": "Wrocław", "country": "Polonia", "lat": 51.1079, "lon": 17.0385, "degree": "Master degree", "pace": "Full time", "duration": "24 mesi", "format": "On-Campus", "language": "English", "field": "Global communication", "page": "Page 2", "url": "https://www.educations.com/media-and-communication/europe?dr=2&tl=English&sf=campus,combined&deg=ma,masters,msc&d_grp=masters-degrees&page=2", "official_url": "https://international.uni.wroc.pl/en/programmes"}, {"program": "Media, Art and Performance Studies", "university": "Utrecht University", "city": "Utrecht", "country": "Paesi Bassi", "lat": 52.0907, "lon": 5.1214, "degree": "MA", "pace": "Full time", "duration": "24 mesi", "format": "On-Campus", "language": "English", "field": "Media / art / performance studies", "page": "Page 2", "url": "https://www.educations.com/media-and-communication/europe?dr=2&tl=English&sf=campus,combined&deg=ma,masters,msc&d_grp=masters-degrees&page=2", "official_url": "https://study.fsv.cuni.cz/study-programs/master-programs/mars"}, {"program": "Media and Area Studies (MARS)", "university": "Charles University", "city": "Prague", "country": "Repubblica Ceca", "lat": 50.0755, "lon": 14.4378, "degree": "Master degree", "pace": "Full time", "duration": "24 mesi", "format": "On-Campus", "language": "English", "field": "Media and area studies", "page": "Page 2", "url": "https://www.educations.com/media-and-communication/europe?dr=2&tl=English&sf=campus,combined&deg=ma,masters,msc&d_grp=masters-degrees&page=2", "official_url": "https://www.lnu.se/en/programme/media-democracy-and-human-rights-master-programme/distance-international-autumn/"}, {"program": "Media, Democracy and Human Rights", "university": "Linnaeus University", "city": "Kalmar", "country": "Svezia", "lat": 56.6634, "lon": 16.3568, "degree": "Master degree", "pace": "Full time", "duration": "24 mesi", "format": "On-Campus, Blended", "language": "English", "field": "Media / democracy / human rights", "page": "Page 2", "url": "https://www.educations.com/media-and-communication/europe?dr=2&tl=English&sf=campus,combined&deg=ma,masters,msc&d_grp=masters-degrees&page=2", "official_url": "https://www.ua.pt/en/course/509"}, {"program": "Audio-visual Communication for New Media", "university": "Universidade de Aveiro", "city": "Aveiro", "country": "Portogallo", "lat": 40.6405, "lon": -8.6538, "degree": "Master degree", "pace": "", "duration": "24 mesi", "format": "On-Campus", "language": "English, Portuguese", "field": "Audio-visual communication / new media", "page": "Page 2", "url": "https://www.educations.com/media-and-communication/europe?dr=2&tl=English&sf=campus,combined&deg=ma,masters,msc&d_grp=masters-degrees&page=2", "official_url": "https://www.ua.pt/en/cursos"}, {"program": "Digital Media: Storytelling and Production", "university": "University of Westminster", "city": "London", "country": "Regno Unito", "lat": 51.5072, "lon": -0.1276, "degree": "MA", "pace": "Full time", "duration": "24 mesi", "format": "On-Campus", "language": "English", "field": "Digital media / storytelling / production", "page": "Page 2", "url": "https://www.educations.com/media-and-communication/europe?dr=2&tl=English&sf=campus,combined&deg=ma,masters,msc&d_grp=masters-degrees&page=2", "official_url": "https://ju.se/en/study-at-ju/our-programmes/master-programmes/sustainable-communication-two-years-autumn-2026-mu112.html"}, {"program": "Sustainable Communication", "university": "Jönköping University", "city": "Jönköping", "country": "Svezia", "lat": 57.7826, "lon": 14.1618, "degree": "Master degree", "pace": "Full time", "duration": "24 mesi", "format": "On-Campus", "language": "English", "field": "Sustainable communication", "page": "Page 2", "url": "https://www.educations.com/media-and-communication/europe?dr=2&tl=English&sf=campus,combined&deg=ma,masters,msc&d_grp=masters-degrees&page=2", "official_url": "https://ju.se/studera/valj-utbildning/program/program-pa-avancerad-niva/sustainable-communication-master-programme.html"}, {"program": "Communication Studies: Communication, Marketing and Advertising (Double Degree)", "university": "Católica", "city": "Lisbon", "country": "Portogallo", "lat": 38.7223, "lon": -9.1393, "degree": "Master degree", "pace": "Full time", "duration": "24 mesi", "format": "On-Campus", "language": "English", "field": "Communication / marketing / advertising", "page": "Page 2", "url": "https://www.educations.com/media-and-communication/europe?dr=2&tl=English&sf=campus,combined&deg=ma,masters,msc&d_grp=masters-degrees&page=2", "official_url": "https://fch.lisboa.ucp.pt/programmes/masters"}, {"program": "Advertising and Digital Communication", "university": "University of Bucharest", "city": "Bucharest", "country": "Romania", "lat": 44.4268, "lon": 26.1025, "degree": "Master degree", "pace": "Full time", "duration": "24 mesi", "format": "On-Campus", "language": "English", "field": "Advertising / digital communication", "page": "Page 3", "url": "https://www.educations.com/media-and-communication/europe?dr=2&tl=English&sf=campus,combined&deg=ma,masters,msc&d_grp=masters-degrees&page=3", "official_url": "https://unibuc.ro/studies/master/"}, {"program": "Intercultural Communication (M.A.)", "university": "International University SDI München", "city": "Munich", "country": "Germania", "lat": 48.1351, "lon": 11.582, "degree": "MA", "pace": "Full time", "duration": "18 mesi", "format": "On-Campus", "language": "German, English", "field": "Intercultural communication", "page": "Page 3", "url": "https://www.educations.com/media-and-communication/europe?dr=2&tl=English&sf=campus,combined&deg=ma,masters,msc&d_grp=masters-degrees&page=3", "official_url": "https://www.sdi-muenchen.de/en/study-programs/"}, {"program": "Erasmus Mundus Master in Journalism, Media and Globalisation (EMJ)", "university": "Charles University", "city": "Prague", "country": "Repubblica Ceca", "lat": 50.0755, "lon": 14.4378, "degree": "Master degree", "pace": "Full time", "duration": "24 mesi", "format": "On-Campus", "language": "English", "field": "Journalism / media / globalisation", "page": "Page 3", "url": "https://www.educations.com/media-and-communication/europe?dr=2&tl=English&sf=campus,combined&deg=ma,masters,msc&d_grp=masters-degrees&page=3", "official_url": "https://fsv.cuni.cz/en/admissions/masters-degrees"}, {"program": "Branding & Communication", "university": "emlyon business school", "city": "Paris", "country": "Francia", "lat": 48.8566, "lon": 2.3522, "degree": "MSc", "pace": "Full time", "duration": "18 mesi", "format": "On-Campus", "language": "English", "field": "Branding / communication", "page": "Page 3", "url": "https://www.educations.com/media-and-communication/europe?dr=2&tl=English&sf=campus,combined&deg=ma,masters,msc&d_grp=masters-degrees&page=3", "official_url": "https://em-lyon.com/en/programs"}, {"program": "Global Politics and Communication", "university": "University of Helsinki", "city": "Helsinki", "country": "Finlandia", "lat": 60.1699, "lon": 24.9384, "degree": "Master degree", "pace": "Full time", "duration": "24 mesi", "format": "On-Campus", "language": "English", "field": "Global politics / communication", "page": "Page 3", "url": "https://www.educations.com/media-and-communication/europe?dr=2&tl=English&sf=campus,combined&deg=ma,masters,msc&d_grp=masters-degrees&page=3", "official_url": "https://www.helsinki.fi/en/degree-programmes/global-politics-and-communication-masters-programme"}, {"program": "International Marketing, Negotiation, Communication", "university": "Faculté des Lettres et Sciences Humaines - Université Catholique de Lille", "city": "Lille", "country": "Francia", "lat": 50.6292, "lon": 3.0573, "degree": "Master degree", "pace": "Full time", "duration": "24 mesi", "format": "On-Campus", "language": "English, French", "field": "International marketing / negotiation / communication", "page": "Page 3", "url": "https://www.educations.com/media-and-communication/europe?dr=2&tl=English&sf=campus,combined&deg=ma,masters,msc&d_grp=masters-degrees&page=3", "official_url": "https://www.univ-catholille.fr/en/our-programmes"}, {"program": "Media Studies", "university": "University of Groningen", "city": "Groningen", "country": "Paesi Bassi", "lat": 53.2194, "lon": 6.5665, "degree": "MA", "pace": "Full time", "duration": "18 mesi", "format": "On-Campus", "language": "English, Dutch", "field": "Media studies", "page": "Page 3", "url": "https://www.educations.com/media-and-communication/europe?dr=2&tl=English&sf=campus,combined&deg=ma,masters,msc&d_grp=masters-degrees&page=3", "official_url": "https://www.rug.nl/masters/media-studies/?lang=en"}, {"program": "Communication, Marketing and Advertising", "university": "CATOLICA - Faculty of Human Sciences", "city": "Lisbon", "country": "Portogallo", "lat": 38.7223, "lon": -9.1393, "degree": "Master degree", "pace": "Full time", "duration": "24 mesi", "format": "On-Campus", "language": "English", "field": "Communication / marketing / advertising", "page": "Page 4", "url": "https://www.educations.com/media-and-communication/europe?dr=2&tl=English&sf=campus,combined&deg=ma,masters,msc&d_grp=masters-degrees&page=4", "official_url": "https://fch.lisboa.ucp.pt/programmes/masters"}, {"program": "International Communication", "university": "Hanze University of Applied Sciences, Groningen", "city": "Groningen", "country": "Paesi Bassi", "lat": 53.2194, "lon": 6.5665, "degree": "Master degree", "pace": "Full time", "duration": "18 mesi", "format": "On-Campus", "language": "English", "field": "International communication", "page": "Page 4", "url": "https://www.educations.com/media-and-communication/europe?dr=2&tl=English&sf=campus,combined&deg=ma,masters,msc&d_grp=masters-degrees&page=4", "official_url": "https://www.hanze.nl/en/programmes/full-time/master/international-communication"}, {"program": "Media, Art, Design & Technology", "university": "Hanze University of Applied Sciences, Groningen", "city": "Groningen", "country": "Paesi Bassi", "lat": 53.2194, "lon": 6.5665, "degree": "MA", "pace": "Full time", "duration": "24 mesi", "format": "On-Campus", "language": "English", "field": "Media / art / design / technology", "page": "Page 4", "url": "https://www.educations.com/media-and-communication/europe?dr=2&tl=English&sf=campus,combined&deg=ma,masters,msc&d_grp=masters-degrees&page=4", "official_url": "https://www.hanze.nl/en/programmes/full-time/master/media-art-design-and-technology"}, {"program": "Strategic Communication and Leadership", "university": "CATOLICA - Faculty of Human Sciences", "city": "Lisbon", "country": "Portogallo", "lat": 38.7223, "lon": -9.1393, "degree": "Master degree", "pace": "Full time", "duration": "24 mesi", "format": "On-Campus", "language": "English", "field": "Strategic communication / leadership", "page": "Page 4", "url": "https://www.educations.com/media-and-communication/europe?dr=2&tl=English&sf=campus,combined&deg=ma,masters,msc&d_grp=masters-degrees&page=4", "official_url": "https://fch.lisboa.ucp.pt/programmes/masters"}, {"program": "Communication and Intercultural Studies", "university": "University of Bucharest", "city": "Bucharest", "country": "Romania", "lat": 44.4268, "lon": 26.1025, "degree": "MA", "pace": "Full time", "duration": "24 mesi", "format": "On-Campus", "language": "English", "field": "Communication / intercultural studies", "page": "Page 4", "url": "https://www.educations.com/media-and-communication/europe?dr=2&tl=English&sf=campus,combined&deg=ma,masters,msc&d_grp=masters-degrees&page=4", "official_url": "https://unibuc.ro/studies/master/"}, {"program": "Global Communications and Clean Air, Water and Energy", "university": "LUT University", "city": "Lappeenranta", "country": "Finlandia", "lat": 61.0583, "lon": 28.186, "degree": "Master degree", "pace": "Full time", "duration": "24 mesi", "format": "On-Campus", "language": "English", "field": "Global communications / sustainability", "page": "Page 5", "url": "https://www.educations.com/media-and-communication/europe?dr=2&tl=English&sf=campus,combined&deg=ma,masters,msc&d_grp=masters-degrees&page=5", "official_url": "https://www.lut.fi/en/studies/masters-programmes/global-communication-and-clean-air-water-and-energy"}, {"program": "Cinema and Audiovisual", "university": "Don Bosco International Media Academy", "city": "Paris", "country": "Francia", "lat": 48.8566, "lon": 2.3522, "degree": "MA", "pace": "Full time", "duration": "24 mesi", "format": "On-Campus", "language": "English", "field": "Cinema / audiovisual", "page": "Page 5", "url": "https://www.educations.com/media-and-communication/europe?dr=2&tl=English&sf=campus,combined&deg=ma,masters,msc&d_grp=masters-degrees&page=5", "official_url": "https://dbima.eu/"}, {"program": "MultiMediaArt", "university": "Fachhochschule Salzburg University of Applied Sciences", "city": "Salzburg", "country": "Austria", "lat": 47.8095, "lon": 13.055, "degree": "MA", "pace": "Full time", "duration": "24 mesi", "format": "On-Campus", "language": "English", "field": "Multimedia art", "page": "Page 6", "url": "https://www.educations.com/media-and-communication/europe?dr=2&tl=English&sf=campus,combined&deg=ma,masters,msc&d_grp=masters-degrees&page=6", "official_url": "https://www.fh-salzburg.ac.at/en/study"}, {"program": "New Media and Communication", "university": "Ibn Haldun University", "city": "Başakşehir", "country": "Turchia", "lat": 41.0931, "lon": 28.802, "degree": "MA", "pace": "Full time", "duration": "24 mesi", "format": "On-Campus", "language": "English", "field": "New media and communication", "page": "Page 6", "url": "https://www.educations.com/media-and-communication/europe?dr=2&tl=English&sf=campus,combined&deg=ma,masters,msc&d_grp=masters-degrees&page=6", "official_url": "https://www.ihu.edu.tr/en/graduate"}, {"program": "Media and Communication Studies", "university": "Izmir University of Economics", "city": "Izmir", "country": "Turchia", "lat": 38.4237, "lon": 27.1428, "degree": "Master degree", "pace": "Full time", "duration": "24 mesi", "format": "On-Campus", "language": "English", "field": "Media and communication studies", "page": "Page 6", "url": "https://www.educations.com/media-and-communication/europe?dr=2&tl=English&sf=campus,combined&deg=ma,masters,msc&d_grp=masters-degrees&page=6", "official_url": "https://www.ieu.edu.tr/en/academic/graduate"}, {"program": "Media and Communication Studies", "university": "Lund University", "city": "Lund", "country": "Svezia", "lat": 55.7047, "lon": 13.191, "degree": "MSc", "pace": "Full time", "duration": "24 mesi", "format": "On-Campus", "language": "English", "field": "Media and communication studies", "page": "Page 6", "url": "https://www.educations.com/media-and-communication/europe?dr=2&tl=English&sf=campus,combined&deg=ma,masters,msc&d_grp=masters-degrees&page=6", "official_url": "https://www.lunduniversity.lu.se/lubas/i-uoh-lu-SAMKV"}, {"program": "Communication", "university": "University of Gothenburg, Department of applied IT", "city": "Gothenburg", "country": "Svezia", "lat": 57.7089, "lon": 11.9746, "degree": "MSc", "pace": "Full time", "duration": "24 mesi", "format": "Distance Learning, On-Campus", "language": "English", "field": "Communication", "page": "Page 7", "url": "https://www.educations.com/media-and-communication/europe?dr=2&tl=English&sf=campus,combined&deg=ma,masters,msc&d_grp=masters-degrees&page=7", "official_url": "https://www.gu.se/en/study-gothenburg/masters-programme-in-communication-n2com"}, {"program": "Strategic Communication", "university": "Lund University", "city": "Helsingborg", "country": "Svezia", "lat": 56.0465, "lon": 12.6945, "degree": "MSc", "pace": "Full time", "duration": "24 mesi", "format": "On-Campus", "language": "English", "field": "Strategic communication", "page": "Page 7", "url": "https://www.educations.com/media-and-communication/europe?dr=2&tl=English&sf=campus,combined&deg=ma,masters,msc&d_grp=masters-degrees&page=7", "official_url": "https://www.lunduniversity.lu.se/lubas/i-uoh-lu-SASTR"}, {"program": "Communications", "university": "Sciences Po", "city": "Paris", "country": "Francia", "lat": 48.8566, "lon": 2.3522, "degree": "Master degree", "pace": "Full time", "duration": "24 mesi", "format": "On-Campus", "language": "English, French", "field": "Communications", "page": "Page 7", "url": "https://www.educations.com/media-and-communication/europe?dr=2&tl=English&sf=campus,combined&deg=ma,masters,msc&d_grp=masters-degrees&page=7", "official_url": "https://www.sciencespo.fr/en/education/graduate/"}, {"program": "International Communication", "university": "Vilnius University", "city": "Vilnius", "country": "Lituania", "lat": 54.6872, "lon": 25.2797, "degree": "Master degree", "pace": "Full time", "duration": "18 mesi", "format": "On-Campus", "language": "English", "field": "International communication", "page": "Page 7", "url": "https://www.educations.com/media-and-communication/europe?dr=2&tl=English&sf=campus,combined&deg=ma,masters,msc&d_grp=masters-degrees&page=7", "official_url": "https://www.vu.lt/en/studies/master-studies"}, {"program": "Screen Cultures", "university": "University of Oslo - Faculty of Humanities", "city": "Oslo", "country": "Norvegia", "lat": 59.9139, "lon": 10.7522, "degree": "Master degree", "pace": "Full time", "duration": "24 mesi", "format": "On-Campus", "language": "English", "field": "Screen cultures", "page": "Page 7", "url": "https://www.educations.com/media-and-communication/europe?dr=2&tl=English&sf=campus,combined&deg=ma,masters,msc&d_grp=masters-degrees&page=7", "official_url": "https://www.uio.no/english/studies/programmes/screen-cultures-master/"}, {"program": "Directing and Producing Television Entertainment", "university": "National Film and Television School", "city": "Beaconsfield", "country": "Regno Unito", "lat": 51.6128, "lon": -0.6473, "degree": "MA", "pace": "Full time", "duration": "24 mesi", "format": "On-Campus", "language": "English", "field": "Television entertainment / directing / producing", "page": "Page 7", "url": "https://www.educations.com/media-and-communication/europe?dr=2&tl=English&sf=campus,combined&deg=ma,masters,msc&d_grp=masters-degrees&page=7", "official_url": "https://nfts.co.uk/directing-and-producing-television-entertainment?page=3"}, {"program": "Journalism", "university": "CATOLICA - Faculty of Human Sciences", "city": "Lisbon", "country": "Portogallo", "lat": 38.7223, "lon": -9.1393, "degree": "Master degree", "pace": "Full time", "duration": "24 mesi", "format": "On-Campus", "language": "English", "field": "Journalism", "page": "Journalism", "url": "https://www.educations.com/journalism/europe?tl=English&sf=campus&deg=ma,masters,msc&d_grp=masters-degrees", "official_url": "https://fch.lisboa.ucp.pt/programmes/masters"}, {"program": "Digital Journalism", "university": "Media University", "city": "Berlin / Frankfurt", "country": "Germania", "lat": 52.52, "lon": 13.405, "degree": "MA", "pace": "Full time, Part time", "duration": "24 mesi", "format": "On-Campus", "language": "English, German", "field": "Digital journalism", "page": "Journalism", "url": "https://www.educations.com/journalism/europe?tl=English&sf=campus&deg=ma,masters,msc&d_grp=masters-degrees", "official_url": "https://www.media-university.de/en/study-programs/"}, {"program": "Communication and Journalism Research for a Sustainable Society (ComSustain)", "university": "University of Hamburg, Faculty of Business, Economics and Social Sciences", "city": "Hamburg", "country": "Germania", "lat": 53.5511, "lon": 9.9937, "degree": "MA", "pace": "Full time", "duration": "24 mesi", "format": "On-Campus", "language": "English", "field": "Communication and journalism research", "page": "Journalism", "url": "https://www.educations.com/journalism/europe?tl=English&sf=campus&deg=ma,masters,msc&d_grp=masters-degrees", "official_url": "https://www.uni-hamburg.de/en/campuscenter/studienangebot.html"}, {"program": "Journalism, Media and Globalisation (Erasmus Mundus)", "university": "Aarhus University", "city": "Aarhus", "country": "Danimarca", "lat": 56.1629, "lon": 10.2039, "degree": "MA", "pace": "Full time", "duration": "24 mesi", "format": "On-Campus", "language": "English", "field": "Journalism / media / globalisation", "page": "Journalism", "url": "https://www.educations.com/journalism/europe?tl=English&sf=campus&deg=ma,masters,msc&d_grp=masters-degrees", "official_url": "https://masters.au.dk/journalism-media-and-globalisation"}, {"program": "Media Society and Communication", "university": "Leopold-Franzens-Universität Innsbruck", "city": "Innsbruck", "country": "Austria", "lat": 47.2692, "lon": 11.4041, "degree": "Master degree", "pace": "Full time", "duration": "24 mesi", "format": "On-Campus", "language": "English", "field": "Media and communication", "page": "Extra", "url": "https://www.uni-weimar.de/en/media/studies/mediastudies-ma/", "official_url": "https://www.uibk.ac.at/en/studies/"}, {"program": "Media Studies", "university": "Universidad Europea de Madrid", "city": "Madrid", "country": "Spagna", "lat": 40.4168, "lon": -3.7038, "degree": "Master degree", "pace": "Full time", "duration": "24 mesi", "format": "On-Campus", "language": "English", "field": "Media and communication", "page": "Extra", "url": "https://www.uni-weimar.de/en/media/studies/mediastudies-ma/", "official_url": "https://universidadeuropea.com/en/study/"}, {"program": "Information, Communication", "university": "Université Clermont Auvergne", "city": "Clermont-Ferrand", "country": "Francia", "lat": 45.7772, "lon": 3.087, "degree": "Master degree", "pace": "Full time", "duration": "24 mesi", "format": "On-Campus", "language": "English", "field": "Media and communication", "page": "Extra", "url": "https://www.uni-weimar.de/en/media/studies/mediastudies-ma/", "official_url": "https://www.uca.fr/en/education"}, {"program": "Information, Communication, Médias, Journalisme", "university": "Université Lumière Lyon 2", "city": "Lyon", "country": "Francia", "lat": 45.764, "lon": 4.8357, "degree": "Master degree", "pace": "Full time", "duration": "24 mesi", "format": "On-Campus", "language": "English", "field": "Media and communication", "page": "Extra", "url": "https://www.uni-weimar.de/en/media/studies/mediastudies-ma/", "official_url": "https://www.univ-lyon2.fr/formation"}, {"program": "Media Ecology", "university": "Bauhaus-Universität Weimar", "city": "Weimar", "country": "Germania", "lat": 50.9795, "lon": 11.3235, "degree": "Master degree", "pace": "Full time", "duration": "24 mesi", "format": "On-Campus", "language": "English", "field": "Media and communication", "page": "Extra", "url": "https://www.uni-weimar.de/en/media/studies/mediastudies-ma/", "official_url": "https://www.uni-weimar.de/en/university/studies/degree-programmes/"}, {"program": "Communications, Media, and Creative Industries", "university": "Sciences Po", "city": "Paris", "country": "Francia", "lat": 48.8566, "lon": 2.3522, "degree": "Master degree", "pace": "Full time", "duration": "24 mesi", "format": "On-Campus", "language": "English", "field": "Media and communication", "page": "Extra", "url": "https://www.uni-weimar.de/en/media/studies/mediastudies-ma/", "official_url": "https://www.sciencespo.fr/en/education/graduate/"}, {"program": "Media Studies (Research)", "university": "Universiteit van Amsterdam", "city": "Amsterdam", "country": "Paesi Bassi", "lat": 52.3676, "lon": 4.9041, "degree": "Master degree", "pace": "Full time", "duration": "24 mesi", "format": "On-Campus", "language": "English", "field": "Media and communication", "page": "Extra", "url": "https://www.uni-weimar.de/en/media/studies/mediastudies-ma/", "official_url": "https://www.uva.nl/shared-content/programmas/en/research-masters/media-studies/media-studies-research.html"}, {"program": "Communication Science", "university": "Universität Wien", "city": "Vienna", "country": "Austria", "lat": 48.2082, "lon": 16.3738, "degree": "Master degree", "pace": "Full time", "duration": "24 mesi", "format": "On-Campus", "language": "English", "field": "Media and communication", "page": "Extra", "url": "https://www.uni-weimar.de/en/media/studies/mediastudies-ma/", "official_url": "https://studieren.univie.ac.at/en/degree-programmes/master-programmes/"}, {"program": "Social Sciences – Digital Media and Society", "university": "Uppsala University", "city": "Uppsala", "country": "Svezia", "lat": 59.8586, "lon": 17.6389, "degree": "Master degree", "pace": "Full time", "duration": "24 mesi", "format": "On-Campus", "language": "English", "field": "Media and communication", "page": "Extra", "url": "https://www.uni-weimar.de/en/media/studies/mediastudies-ma/", "official_url": "https://www.uu.se/en/study/programme/masters-programme-social-sciences-digital-media-and-society"}, {"program": "Media Studies (MA)", "university": "Bauhaus-Universität Weimar", "city": "Weimar", "country": "Germania", "lat": 50.9795, "lon": 11.3235, "degree": "Master degree", "pace": "Full time", "duration": "24 mesi", "format": "On-Campus", "language": "English", "field": "Media and communication", "page": "Extra", "url": "https://www.uni-weimar.de/en/media/studies/mediastudies-ma/", "official_url": "https://www.uni-weimar.de/en/university/studies/degree-programmes/"}, {"program": "Media and Communications", "university": "Brunel University of London", "city": "London", "country": "Regno Unito", "lat": 51.5072, "lon": -0.1276, "degree": "Master degree", "pace": "Full time", "duration": "12 mesi", "format": "On-Campus", "language": "English", "field": "Media and communications", "page": "Mastersportal", "url": "https://www.mastersportal.com/search/master/communication-studies/europe", "official_url": "https://www.brunel.ac.uk/study/courses/media-and-communications-msc"}, {"program": "Global Communications", "university": "The American University of Paris", "city": "Paris", "country": "Francia", "lat": 48.8566, "lon": 2.3522, "degree": "Master degree", "pace": "Full time", "duration": "18 mesi", "format": "On-Campus", "language": "English", "field": "Global communications", "page": "Mastersportal", "url": "https://www.mastersportal.com/search/master/communication-studies/europe", "official_url": "https://www.aup.edu/academics/graduate"}, {"program": "Communication and Information Sciences", "university": "Tilburg University", "city": "Tilburg", "country": "Paesi Bassi", "lat": 51.5606, "lon": 5.0919, "degree": "MSc", "pace": "Full time", "duration": "12 mesi", "format": "On-Campus", "language": "English", "field": "Communication and information sciences", "page": "Mastersportal", "url": "https://www.mastersportal.com/search/master/communication-studies/europe", "official_url": "https://www.tilburguniversity.edu/education/masters-programs/communication-and-information-sciences"}, {"program": "Media, Communications and International Journalism", "university": "University of Glasgow", "city": "Glasgow", "country": "Regno Unito", "lat": 55.8642, "lon": -4.2518, "degree": "Master degree", "pace": "Full time", "duration": "12 mesi", "format": "On-Campus", "language": "English", "field": "Media / communications / international journalism", "page": "Mastersportal", "url": "https://www.mastersportal.com/search/master/communication-studies/europe", "official_url": "https://www.gla.ac.uk/postgraduate/taught/mediacommunicationsinternationaljournalism/"}, {"program": "Public Relations and Digital Communications with Placement Year", "university": "University of Hertfordshire", "city": "Hatfield", "country": "Regno Unito", "lat": 51.7634, "lon": -0.2242, "degree": "Master degree", "pace": "Full time", "duration": "24 mesi", "format": "On-Campus", "language": "English", "field": "Public relations / digital communications", "page": "Mastersportal", "url": "https://www.mastersportal.com/search/master/communication-studies/europe", "official_url": "https://www.herts.ac.uk/courses/postgraduate-masters/ma-public-relations-and-digital-communications-sandwich"}, {"program": "Communications, PR and the Media", "university": "University of Gloucestershire", "city": "Cheltenham", "country": "Regno Unito", "lat": 51.8994, "lon": -2.0783, "degree": "Master degree", "pace": "Part time", "duration": "24 mesi", "format": "On-Campus", "language": "English", "field": "Communications / PR / media", "page": "Mastersportal", "url": "https://www.mastersportal.com/search/master/communication-studies/europe", "official_url": "https://www.glos.ac.uk/courses/course/cpm-ma-communications-pr-and-the-media/"}, {"program": "International Liaison and Communication", "university": "University of Westminster", "city": "London", "country": "Regno Unito", "lat": 51.5072, "lon": -0.1276, "degree": "MA", "pace": "Full time", "duration": "12 mesi", "format": "On-Campus", "language": "English", "field": "International liaison / communication", "page": "Mastersportal", "url": "https://www.mastersportal.com/search/master/communication-studies/europe", "official_url": "https://www.westminster.ac.uk/sites/default/public-files/programme-specifications/International-Liaison-and-Communication-MA-2023-24.pdf"}, {"program": "Communication and Media", "university": "University of Leicester", "city": "Leicester", "country": "Regno Unito", "lat": 52.6369, "lon": -1.1398, "degree": "Master degree", "pace": "Full time", "duration": "12 mesi", "format": "On-Campus", "language": "English", "field": "Communication / Media", "page": "Mastersportal", "url": "https://www.mastersportal.com/search/master/communication-studies/europe", "official_url": "https://le.ac.uk/courses/communication-and-media-ma/2025"}, {"program": "Public Relations and Digital Communications", "university": "University of Hertfordshire", "city": "Hatfield", "country": "Regno Unito", "lat": 51.7634, "lon": -0.2242, "degree": "Master degree", "pace": "Full time", "duration": "12 mesi", "format": "On-Campus", "language": "English", "field": "Communication / Media", "page": "Mastersportal", "url": "https://www.mastersportal.com/search/master/communication-studies/europe", "official_url": "https://www.herts.ac.uk/courses/postgraduate-masters/ma-public-relations-and-digital-communications"}, {"program": "Intercultural Communication and Migration", "university": "The University of Exeter", "city": "Exeter", "country": "Regno Unito", "lat": 50.7184, "lon": -3.5339, "degree": "Master degree", "pace": "Full time", "duration": "12 mesi", "format": "On-Campus", "language": "English", "field": "Communication / Media", "page": "Mastersportal", "url": "https://www.mastersportal.com/search/master/communication-studies/europe", "official_url": "https://www.exeter.ac.uk/masters-degrees/ma-intercultural-communication-and-migration/"}, {"program": "Communication Studies: Journalism and Media in Europe", "university": "Vrije Universiteit Brussel (VUB)", "city": "Brussels", "country": "Belgio", "lat": 50.8503, "lon": 4.3517, "degree": "Master degree", "pace": "Full time", "duration": "12 mesi", "format": "On-Campus", "language": "English", "field": "Communication / Media", "page": "Mastersportal", "url": "https://www.mastersportal.com/search/master/communication-studies/europe", "official_url": "https://www.vub.be/en/studying-vub/all-study-programmes-vub"}, {"program": "Media and Communications", "university": "The University of Exeter", "city": "Exeter", "country": "Regno Unito", "lat": 50.7184, "lon": -3.5339, "degree": "Master degree", "pace": "Full time", "duration": "12 mesi", "format": "On-Campus", "language": "English", "field": "Communication / Media", "page": "Mastersportal", "url": "https://www.mastersportal.com/search/master/communication-studies/europe", "official_url": "https://www.exeter.ac.uk/masters-degrees/ma-media-and-communications/"}, {"program": "Communication, Health and Life Sciences", "university": "Wageningen University and Research", "city": "Wageningen", "country": "Paesi Bassi", "lat": 51.9692, "lon": 5.6654, "degree": "Master degree", "pace": "Full time", "duration": "12 mesi", "format": "On-Campus", "language": "English", "field": "Communication / Media", "page": "Mastersportal", "url": "https://www.mastersportal.com/search/master/communication-studies/europe", "official_url": "https://www.wur.nl/en/education/master/masters-communication-health-and-life-sciences"}, {"program": "Global Media and Digital Communications", "university": "SOAS University of London", "city": "London", "country": "Regno Unito", "lat": 51.5072, "lon": -0.1276, "degree": "Master degree", "pace": "Full time", "duration": "12 mesi", "format": "On-Campus", "language": "English", "field": "Communication / Media", "page": "Mastersportal", "url": "https://www.mastersportal.com/search/master/communication-studies/europe", "official_url": "https://www.soas.ac.uk/study/find-course/ma-global-media-and-digital-communications"}, {"program": "Communications Studies - Digital Media in Europe", "university": "Vrije Universiteit Brussel (VUB)", "city": "Brussels", "country": "Belgio", "lat": 50.8503, "lon": 4.3517, "degree": "Master degree", "pace": "Full time", "duration": "12 mesi", "format": "On-Campus", "language": "English", "field": "Communication / Media", "page": "Mastersportal", "url": "https://www.mastersportal.com/search/master/communication-studies/europe", "official_url": "https://www.vub.be/en/studying-vub/all-study-programmes-vub"}, {"program": "Sustainable Communication (One Year)", "university": "Jönköping University", "city": "Jönköping", "country": "Svezia", "lat": 57.7826, "lon": 14.1618, "degree": "Master degree", "pace": "Full time", "duration": "24 mesi", "format": "On-Campus", "language": "English", "field": "Communication / Media", "page": "Mastersportal", "url": "https://www.mastersportal.com/search/master/communication-studies/europe", "official_url": "https://ju.se/studera/valj-utbildning/program/program-pa-avancerad-niva/sustainable-communication-master-programme.html"}, {"program": "Communication and Sports Journalism", "university": "Escuela Universitária Real de Madrid", "city": "Madrid", "country": "Spagna", "lat": 40.4168, "lon": -3.7038, "degree": "Master degree", "pace": "Full time", "duration": "12 mesi", "format": "On-Campus", "language": "English", "field": "Communication / Media", "page": "Mastersportal", "url": "https://www.mastersportal.com/search/master/communication-studies/europe", "official_url": "https://realmadrid.universidadeuropea.com/en/masters/"}, {"program": "Research Master in Communication, Cognition and Digital Culture", "university": "Tilburg University", "city": "Tilburg", "country": "Paesi Bassi", "lat": 51.5606, "lon": 5.0919, "degree": "Master degree", "pace": "Full time", "duration": "24 mesi", "format": "On-Campus", "language": "English", "field": "Communication / Media", "page": "Mastersportal", "url": "https://www.mastersportal.com/search/master/communication-studies/europe", "official_url": "https://www.tilburguniversity.edu/education/masters-programs/research-master-communication-cognition-and-digital-culture"}, {"program": "International Media and Communication Studies", "university": "University of Nottingham", "city": "Nottingham", "country": "Regno Unito", "lat": 52.9548, "lon": -1.1581, "degree": "Master degree", "pace": "Full time", "duration": "12 mesi", "format": "On-Campus", "language": "English", "field": "Communication / Media", "page": "Mastersportal", "url": "https://www.mastersportal.com/search/master/communication-studies/europe", "official_url": "https://www.nottingham.ac.uk/pgstudy/course/postgraduate-courses.aspx"}, {"program": "Digital Media and Communication", "university": "Loughborough University", "city": "Loughborough", "country": "Regno Unito", "lat": 52.7721, "lon": -1.2062, "degree": "Master degree", "pace": "Full time", "duration": "12 mesi", "format": "On-Campus", "language": "English", "field": "Communication / Media", "page": "Mastersportal", "url": "https://www.mastersportal.com/search/master/communication-studies/europe", "official_url": "https://www.lboro.ac.uk/study/postgraduate/masters-degrees/a-z/digital-media-communication/"}, {"program": "Language, Culture and Communication", "university": "University of Birmingham", "city": "Birmingham", "country": "Regno Unito", "lat": 52.4862, "lon": -1.8904, "degree": "Master degree", "pace": "Full time", "duration": "12 mesi", "format": "On-Campus", "language": "English", "field": "Communication / Media", "page": "Mastersportal", "url": "https://www.mastersportal.com/search/master/communication-studies/europe", "official_url": "https://www.birmingham.ac.uk/study/postgraduate/subjects/english-language-and-linguistics-courses/language-culture-and-communication-ma"}, {"program": "Journalism and Media Communications", "university": "University of Hertfordshire", "city": "Hatfield", "country": "Regno Unito", "lat": 51.7634, "lon": -0.2242, "degree": "Master degree", "pace": "Full time", "duration": "12 mesi", "format": "On-Campus", "language": "English", "field": "Communication / Media", "page": "Mastersportal", "url": "https://www.mastersportal.com/search/master/communication-studies/europe", "official_url": "https://www.herts.ac.uk/courses/postgraduate-masters/ma-journalism-and-media-communications2"}, {"program": "Media", "university": "University of Dubrovnik", "city": "Dubrovnik", "country": "Croazia", "lat": 42.6507, "lon": 18.0944, "degree": "Master degree", "pace": "Full time", "duration": "24 mesi", "format": "On-Campus", "language": "English", "field": "Communication / Media", "page": "Mastersportal", "url": "https://www.mastersportal.com/search/master/communication-studies/europe", "official_url": "https://www.unidu.hr/en/studies/"}, {"program": "Communication and Media Studies (with Thesis)", "university": "Eastern Mediterranean University", "city": "Famagusta", "country": "Cipro del Nord", "lat": 35.1264, "lon": 33.4299, "degree": "Master degree", "pace": "Full time", "duration": "12 mesi", "format": "On-Campus", "language": "English", "field": "Communication / Media", "page": "Mastersportal", "url": "https://www.mastersportal.com/search/master/communication-studies/europe", "official_url": "https://www.emu.edu.tr/en/programs/graduate-programs"}, {"program": "Media and Communication", "university": "University of Westminster", "city": "London", "country": "Regno Unito", "lat": 51.5072, "lon": -0.1276, "degree": "Master degree", "pace": "Full time", "duration": "12 mesi", "format": "On-Campus", "language": "English", "field": "Communication / Media", "page": "Mastersportal", "url": "https://www.mastersportal.com/search/master/communication-studies/europe", "official_url": "https://www.westminster.ac.uk/postgraduate-courses"}, {"program": "Media and Communication", "university": "Loughborough University", "city": "Loughborough", "country": "Regno Unito", "lat": 52.7721, "lon": -1.2062, "degree": "Master degree", "pace": "Full time", "duration": "12 mesi", "format": "On-Campus", "language": "English", "field": "Communication / Media", "page": "Mastersportal", "url": "https://www.mastersportal.com/search/master/communication-studies/europe", "official_url": "https://www.lboro.ac.uk/study/postgraduate/masters-degrees/a-z/media-communication/"}, {"program": "Linguistics and Communication Sciences (Research)", "university": "Radboud University", "city": "Nijmegen", "country": "Paesi Bassi", "lat": 51.8126, "lon": 5.8372, "degree": "Master degree", "pace": "Full time", "duration": "24 mesi", "format": "On-Campus", "language": "English", "field": "Communication / Media", "page": "Mastersportal", "url": "https://www.mastersportal.com/search/master/communication-studies/europe", "official_url": "https://www.ru.nl/en/education/masters/linguistics-and-communication-sciences-research"}, {"program": "Science Communication", "university": "UWE Bristol (University of the West of England)", "city": "Bristol", "country": "Regno Unito", "lat": 51.4545, "lon": -2.5879, "degree": "Master degree", "pace": "Full time", "duration": "12 mesi", "format": "On-Campus", "language": "English", "field": "Communication / Media", "page": "Mastersportal", "url": "https://www.mastersportal.com/search/master/communication-studies/europe", "official_url": "https://courses.uwe.ac.uk/P90012/science-communication"}, {"program": "Public Relations and Strategic Communication", "university": "Leeds Beckett University", "city": "Leeds", "country": "Regno Unito", "lat": 53.8008, "lon": -1.5491, "degree": "Master degree", "pace": "Full time", "duration": "12 mesi", "format": "On-Campus", "language": "English", "field": "Communication / Media", "page": "Mastersportal", "url": "https://www.mastersportal.com/search/master/communication-studies/europe", "official_url": "https://www.leedsbeckett.ac.uk/courses/public-relations-strategic-communication-ma"}, {"program": "Digital Media and Communications", "university": "University of Birmingham", "city": "Birmingham", "country": "Regno Unito", "lat": 52.4862, "lon": -1.8904, "degree": "Master degree", "pace": "Full time", "duration": "12 mesi", "format": "On-Campus", "language": "English", "field": "Communication / Media", "page": "Mastersportal", "url": "https://www.mastersportal.com/search/master/communication-studies/europe", "official_url": "https://www.birmingham.ac.uk/study/postgraduate/subjects"}, {"program": "Media and Communications", "university": "Sheffield Hallam University", "city": "Sheffield", "country": "Regno Unito", "lat": 53.3811, "lon": -1.4701, "degree": "Master degree", "pace": "Full time", "duration": "12 mesi", "format": "On-Campus", "language": "English", "field": "Communication / Media", "page": "Mastersportal", "url": "https://www.mastersportal.com/search/master/communication-studies/europe", "official_url": "https://www.shu.ac.uk/courses"}, {"program": "Social Media and Social Research", "university": "University of York", "city": "York", "country": "Regno Unito", "lat": 53.959, "lon": -1.0815, "degree": "Master degree", "pace": "Full time", "duration": "12 mesi", "format": "On-Campus", "language": "English", "field": "Communication / Media", "page": "Mastersportal", "url": "https://www.mastersportal.com/search/master/communication-studies/europe", "official_url": "https://www.york.ac.uk/study/postgraduate-taught/courses/ma-social-media-social-research/"}, {"program": "Global Intercultural Communication", "university": "University of East Anglia", "city": "Norwich", "country": "Regno Unito", "lat": 52.6309, "lon": 1.2974, "degree": "Master degree", "pace": "Full time", "duration": "12 mesi", "format": "On-Campus", "language": "English", "field": "Communication / Media", "page": "Mastersportal", "url": "https://www.mastersportal.com/search/master/communication-studies/europe", "official_url": "https://www.uea.ac.uk/course-finder"}, {"program": "Data Science and Communication", "university": "University of Liverpool", "city": "Liverpool", "country": "Regno Unito", "lat": 53.4084, "lon": -2.9916, "degree": "Master degree", "pace": "Full time", "duration": "12 mesi", "format": "On-Campus", "language": "English", "field": "Communication / Media", "page": "Mastersportal", "url": "https://www.mastersportal.com/search/master/communication-studies/europe", "official_url": "https://www.liverpool.ac.uk/study/postgraduate-taught/courses/"}, {"program": "Communication for Development", "university": "University of Reading", "city": "Reading", "country": "Regno Unito", "lat": 51.4543, "lon": -0.9781, "degree": "Master degree", "pace": "Full time", "duration": "12 mesi", "format": "On-Campus", "language": "English", "field": "Communication / Media", "page": "Mastersportal", "url": "https://www.mastersportal.com/search/master/communication-studies/europe", "official_url": "https://www.reading.ac.uk/ready-to-study/study/subject-area/postgraduate-courses"}, {"program": "Communication and Media Studies", "university": "Corvinus University of Budapest", "city": "Budapest", "country": "Ungheria", "lat": 47.4979, "lon": 19.0402, "degree": "Master degree", "pace": "Full time", "duration": "12 mesi", "format": "On-Campus", "language": "English", "field": "Communication / Media", "page": "Mastersportal", "url": "https://www.mastersportal.com/search/master/communication-studies/europe", "official_url": "https://www.uni-corvinus.hu/main-page/programs/?lang=en"}, {"program": "Journalism, Media and Communications", "university": "Cardiff University", "city": "Cardiff", "country": "Regno Unito", "lat": 51.4816, "lon": -3.1791, "degree": "Master degree", "pace": "Full time", "duration": "12 mesi", "format": "On-Campus", "language": "English", "field": "Communication / Media", "page": "Mastersportal", "url": "https://www.mastersportal.com/search/master/communication-studies/europe", "official_url": "https://www.cardiff.ac.uk/study/postgraduate/taught/courses"}, {"program": "Environment, Culture and Communication", "university": "University of Glasgow", "city": "Glasgow", "country": "Regno Unito", "lat": 55.8642, "lon": -4.2518, "degree": "Master degree", "pace": "Full time", "duration": "12 mesi", "format": "On-Campus", "language": "English", "field": "Communication / Media", "page": "Mastersportal", "url": "https://www.mastersportal.com/search/master/communication-studies/europe", "official_url": "https://www.gla.ac.uk/postgraduate/taught/"}, {"program": "Media and Communications (Media Practice)", "university": "Brunel University of London", "city": "London", "country": "Regno Unito", "lat": 51.5072, "lon": -0.1276, "degree": "Master degree", "pace": "Full time", "duration": "12 mesi", "format": "On-Campus", "language": "English", "field": "Communication / Media", "page": "Mastersportal", "url": "https://www.mastersportal.com/search/master/communication-studies/europe", "official_url": "https://www.brunel.ac.uk/study/courses/media-and-communications-media-practice-msc"}, {"program": "Strategic Communication and Public Relations", "university": "American University of Greece", "city": "Athens", "country": "Grecia", "lat": 37.9838, "lon": 23.7275, "degree": "Master degree", "pace": "Full time", "duration": "12 mesi", "format": "On-Campus", "language": "English", "field": "Communication / Media", "page": "Mastersportal", "url": "https://www.mastersportal.com/search/master/communication-studies/europe", "official_url": "https://www.acg.edu/graduate/graduate-programs/"}, {"program": "Media and Communication", "university": "Roskilde University", "city": "Roskilde", "country": "Danimarca", "lat": 55.6415, "lon": 12.0803, "degree": "Master degree", "pace": "Full time", "duration": "12 mesi", "format": "On-Campus", "language": "English", "field": "Communication / Media", "page": "Mastersportal", "url": "https://www.mastersportal.com/search/master/communication-studies/europe", "official_url": "https://ruc.dk/en/master/media-and-communication"}, {"program": "Media and Communication", "university": "Bournemouth University", "city": "Bournemouth", "country": "Regno Unito", "lat": 50.7192, "lon": -1.8808, "degree": "Master degree", "pace": "Full time", "duration": "12 mesi", "format": "On-Campus", "language": "English", "field": "Communication / Media", "page": "Mastersportal", "url": "https://www.mastersportal.com/search/master/communication-studies/europe", "official_url": "https://www.bournemouth.ac.uk/study/courses/postgraduate"}, {"program": "Public Relations and Digital Communications with Advanced Research", "university": "University of Hertfordshire", "city": "Hatfield", "country": "Regno Unito", "lat": 51.7634, "lon": -0.2242, "degree": "Master degree", "pace": "Full time", "duration": "12 mesi", "format": "On-Campus", "language": "English", "field": "Communication / Media", "page": "Mastersportal", "url": "https://www.mastersportal.com/search/master/communication-studies/europe", "official_url": "https://www.herts.ac.uk/courses/postgraduate-masters"}, {"program": "Digital Communication and Social Media", "university": "American University of Greece", "city": "Athens", "country": "Grecia", "lat": 37.9838, "lon": 23.7275, "degree": "Master degree", "pace": "Full time", "duration": "12 mesi", "format": "On-Campus", "language": "English", "field": "Communication / Media", "page": "Mastersportal", "url": "https://www.mastersportal.com/search/master/communication-studies/europe", "official_url": "https://www.acg.edu/graduate/graduate-programs/"}, {"program": "Global Communication and Media", "university": "Sheffield Hallam University", "city": "Sheffield", "country": "Regno Unito", "lat": 53.3811, "lon": -1.4701, "degree": "Master degree", "pace": "Full time", "duration": "12 mesi", "format": "On-Campus", "language": "English", "field": "Communication / Media", "page": "Mastersportal", "url": "https://www.mastersportal.com/search/master/communication-studies/europe", "official_url": "https://www.shu.ac.uk/courses"}, {"program": "Communication and Information Sciences - New Media Design", "university": "Tilburg University", "city": "Tilburg", "country": "Paesi Bassi", "lat": 51.5606, "lon": 5.0919, "degree": "Master degree", "pace": "Full time", "duration": "12 mesi", "format": "On-Campus", "language": "English", "field": "Communication / Media", "page": "Mastersportal", "url": "https://www.mastersportal.com/search/master/communication-studies/europe", "official_url": "https://www.tilburguniversity.edu/education/masters-programs/communication-and-information-sciences"}, {"program": "Film and Media", "university": "University of Portsmouth", "city": "Portsmouth", "country": "Regno Unito", "lat": 50.8198, "lon": -1.088, "degree": "Master degree", "pace": "Full time", "duration": "12 mesi", "format": "On-Campus", "language": "English", "field": "Communication / Media", "page": "Mastersportal", "url": "https://www.mastersportal.com/search/master/communication-studies/europe", "official_url": "https://www.port.ac.uk/study/courses/postgraduate-taught"}, {"program": "Communication and Information Sciences - Communication and Cognition", "university": "Tilburg University", "city": "Tilburg", "country": "Paesi Bassi", "lat": 51.5606, "lon": 5.0919, "degree": "Master degree", "pace": "Full time", "duration": "12 mesi", "format": "On-Campus", "language": "English", "field": "Communication / Media", "page": "Mastersportal", "url": "https://www.mastersportal.com/search/master/communication-studies/europe", "official_url": "https://www.tilburguniversity.edu/education/masters-programs/communication-and-information-sciences"}, {"program": "Global Communications", "university": "University of Glasgow", "city": "Glasgow", "country": "Regno Unito", "lat": 55.8642, "lon": -4.2518, "degree": "Master degree", "pace": "Full time", "duration": "12 mesi", "format": "On-Campus", "language": "English", "field": "Communication / Media", "page": "Mastersportal", "url": "https://www.mastersportal.com/search/master/communication-studies/europe", "official_url": "https://www.gla.ac.uk/postgraduate/taught/"}, {"program": "Public Relations and Strategic Communication", "university": "University of Stirling", "city": "Stirling", "country": "Regno Unito", "lat": 56.1165, "lon": -3.9369, "degree": "Master degree", "pace": "Full time", "duration": "12 mesi", "format": "On-Campus", "language": "English", "field": "Communication / Media", "page": "Mastersportal", "url": "https://www.mastersportal.com/search/master/communication-studies/europe", "official_url": "https://www.stir.ac.uk/courses/pg-taught/"}, {"program": "Disinformation and Societal Resilience", "university": "University of Tartu", "city": "Tartu", "country": "Estonia", "lat": 58.3776, "lon": 26.729, "degree": "Master degree", "pace": "Full time", "duration": "12 mesi", "format": "On-Campus", "language": "English", "field": "Communication / Media", "page": "Mastersportal", "url": "https://www.mastersportal.com/search/master/communication-studies/europe", "official_url": "https://ut.ee/en/masters"}, {"program": "Mass Communications", "university": "Liverpool John Moores University", "city": "Liverpool", "country": "Regno Unito", "lat": 53.4084, "lon": -2.9916, "degree": "Master degree", "pace": "Full time", "duration": "12 mesi", "format": "On-Campus", "language": "English", "field": "Communication / Media", "page": "Mastersportal", "url": "https://www.mastersportal.com/search/master/communication-studies/europe", "official_url": "https://www.ljmu.ac.uk/study/courses/postgraduates"}, {"program": "Public Relations and Strategic Communications", "university": "Dublin City University", "city": "Dublin", "country": "Irlanda", "lat": 53.3498, "lon": -6.2603, "degree": "Master degree", "pace": "Full time", "duration": "12 mesi", "format": "On-Campus", "language": "English", "field": "Communication / Media", "page": "Mastersportal", "url": "https://www.mastersportal.com/search/master/communication-studies/europe", "official_url": "https://www.dcu.ie/courses/postgraduate/school-communications/msc-public-relations-and-strategic-communications"}, {"program": "Science Communications", "university": "University of Glasgow", "city": "Glasgow", "country": "Regno Unito", "lat": 55.8642, "lon": -4.2518, "degree": "Master degree", "pace": "Full time", "duration": "12 mesi", "format": "On-Campus", "language": "English", "field": "Communication / Media", "page": "Mastersportal", "url": "https://www.mastersportal.com/search/master/communication-studies/europe", "official_url": "https://www.gla.ac.uk/postgraduate/taught/"}, {"program": "Political Communication", "university": "University of Glasgow", "city": "Glasgow", "country": "Regno Unito", "lat": 55.8642, "lon": -4.2518, "degree": "Master degree", "pace": "Full time", "duration": "12 mesi", "format": "On-Campus", "language": "English", "field": "Communication / Media", "page": "Mastersportal", "url": "https://www.mastersportal.com/search/master/communication-studies/europe", "official_url": "https://www.gla.ac.uk/postgraduate/taught/"}, {"program": "Politics, Communications and Data Analytics", "university": "University of Essex", "city": "Colchester", "country": "Regno Unito", "lat": 51.8959, "lon": 0.8919, "degree": "Master degree", "pace": "Full time", "duration": "12 mesi", "format": "On-Campus", "language": "English", "field": "Communication / Media", "page": "Mastersportal", "url": "https://www.mastersportal.com/search/master/communication-studies/europe", "official_url": "https://www.essex.ac.uk/postgraduate/masters"}, {"program": "Media and Communication", "university": "Kingston University", "city": "London", "country": "Regno Unito", "lat": 51.5072, "lon": -0.1276, "degree": "Master degree", "pace": "Full time", "duration": "12 mesi", "format": "On-Campus", "language": "English", "field": "Communication / Media", "page": "Mastersportal", "url": "https://www.mastersportal.com/search/master/communication-studies/europe", "official_url": "https://www.kingston.ac.uk/postgraduate/courses/"}, {"program": "Health Communication", "university": "The University of Sydney", "city": "Reims", "country": "Francia", "lat": 49.2583, "lon": 4.0317, "degree": "Master degree", "pace": "Full time", "duration": "12 mesi", "format": "On-Campus", "language": "English", "field": "Communication / Media", "page": "Mastersportal", "url": "https://www.mastersportal.com/search/master/communication-studies/europe", "official_url": "https://www.sydney.edu.au/courses/courses/pc/master-of-health-communication.html"}, {"program": "Advertising Communication", "university": "Universidad Carlos III de Madrid", "city": "Madrid", "country": "Spagna", "lat": 40.4168, "lon": -3.7038, "degree": "Master degree", "pace": "Full time", "duration": "12 mesi", "format": "On-Campus", "language": "English", "field": "Communication / Media", "page": "Mastersportal", "url": "https://www.mastersportal.com/search/master/communication-studies/europe", "official_url": "https://www.uc3m.es/master"}, {"program": "Communication, Culture and Media", "university": "Coventry University", "city": "Coventry", "country": "Regno Unito", "lat": 52.4068, "lon": -1.5197, "degree": "Master degree", "pace": "Full time", "duration": "12 mesi", "format": "On-Campus", "language": "English", "field": "Communication / Media", "page": "Mastersportal", "url": "https://www.mastersportal.com/search/master/communication-studies/europe", "official_url": "https://www.coventry.ac.uk/course-structure/pg/"}, {"program": "Communication and Media Studies", "university": "Cyprus International University", "city": "Nicosia", "country": "Cipro del Nord", "lat": 35.1856, "lon": 33.3823, "degree": "Master degree", "pace": "Full time", "duration": "12 mesi", "format": "On-Campus", "language": "English", "field": "Communication / Media", "page": "Mastersportal", "url": "https://www.mastersportal.com/search/master/communication-studies/europe", "official_url": "https://www.ciu.edu.tr/en/programs/postgraduate"}, {"program": "Global Media and Communication", "university": "University of Warwick", "city": "Coventry", "country": "Regno Unito", "lat": 52.4068, "lon": -1.5197, "degree": "Master degree", "pace": "Full time", "duration": "12 mesi", "format": "On-Campus", "language": "English", "field": "Communication / Media", "page": "Mastersportal", "url": "https://www.mastersportal.com/search/master/communication-studies/europe", "official_url": "https://warwick.ac.uk/study/postgraduate/courses/"}, {"program": "Public Relations and Digital Communications", "university": "University of Salford", "city": "Salford", "country": "Regno Unito", "lat": 53.4875, "lon": -2.2901, "degree": "Master degree", "pace": "Full time", "duration": "12 mesi", "format": "On-Campus", "language": "English", "field": "Communication / Media", "page": "Mastersportal", "url": "https://www.mastersportal.com/search/master/communication-studies/europe", "official_url": "https://www.salford.ac.uk/courses/postgraduate"}, {"program": "Communication Studies", "university": "University of Groningen", "city": "Leeuwarden", "country": "Paesi Bassi", "lat": 53.2012, "lon": 5.7999, "degree": "Master degree", "pace": "Full time", "duration": "12 mesi", "format": "On-Campus", "language": "English", "field": "Communication / Media", "page": "Mastersportal", "url": "https://www.mastersportal.com/search/master/communication-studies/europe", "official_url": "https://www.rug.nl/masters/communication-studies/?lang=en"}, {"program": "Society, Culture and Media", "university": "University of Leeds", "city": "Leeds", "country": "Regno Unito", "lat": 53.8008, "lon": -1.5491, "degree": "Master degree", "pace": "Full time", "duration": "12 mesi", "format": "On-Campus", "language": "English", "field": "Communication / Media", "page": "Mastersportal", "url": "https://www.mastersportal.com/search/master/communication-studies/europe", "official_url": "https://courses.leeds.ac.uk/"}, {"program": "Science and Health Communication", "university": "The University of Manchester", "city": "Manchester", "country": "Regno Unito", "lat": 53.4808, "lon": -2.2426, "degree": "Master degree", "pace": "Full time", "duration": "12 mesi", "format": "On-Campus", "language": "English", "field": "Communication / Media", "page": "Mastersportal", "url": "https://www.mastersportal.com/search/master/communication-studies/europe", "official_url": "https://www.manchester.ac.uk/study/masters/courses/list/"}, {"program": "Intercultural Communication", "university": "The University of Manchester", "city": "Manchester", "country": "Regno Unito", "lat": 53.4808, "lon": -2.2426, "degree": "Master degree", "pace": "Full time", "duration": "12 mesi", "format": "On-Campus", "language": "English", "field": "Communication / Media", "page": "Mastersportal", "url": "https://www.mastersportal.com/search/master/communication-studies/europe", "official_url": "https://www.manchester.ac.uk/study/masters/courses/list/"}, {"program": "Global Media and Communications (LSE and UCT)", "university": "London School of Economics and Political Science", "city": "London", "country": "Regno Unito", "lat": 51.5072, "lon": -0.1276, "degree": "Master degree", "pace": "Full time", "duration": "12 mesi", "format": "On-Campus", "language": "English", "field": "Communication / Media", "page": "Mastersportal", "url": "https://www.mastersportal.com/search/master/communication-studies/europe", "official_url": "https://www.lse.ac.uk/study-at-lse/Graduate/Available-programmes"}, {"program": "Sports Communication and Journalism", "university": "Swansea University", "city": "Swansea", "country": "Regno Unito", "lat": 51.6214, "lon": -3.9436, "degree": "Master degree", "pace": "Full time", "duration": "12 mesi", "format": "On-Campus", "language": "English", "field": "Communication / Media", "page": "Mastersportal", "url": "https://www.mastersportal.com/search/master/communication-studies/europe", "official_url": "https://www.swansea.ac.uk/postgraduate/taught/"}, {"program": "Communication, Culture and Participation", "university": "University of Salzburg", "city": "Salzburg", "country": "Austria", "lat": 47.8095, "lon": 13.055, "degree": "Master degree", "pace": "Full time", "duration": "12 mesi", "format": "On-Campus", "language": "English", "field": "Communication / Media", "page": "Mastersportal", "url": "https://www.mastersportal.com/search/master/communication-studies/europe", "official_url": "https://www.plus.ac.at/studium/studienangebot/masterstudien/"}, {"program": "Communication Sciences", "university": "University of Minho", "city": "Braga", "country": "Portogallo", "lat": 41.5454, "lon": -8.4265, "degree": "Master degree", "pace": "Full time", "duration": "12 mesi", "format": "On-Campus", "language": "English", "field": "Communication / Media", "page": "Mastersportal", "url": "https://www.mastersportal.com/search/master/communication-studies/europe", "official_url": "https://www.uminho.pt/EN/education/educational-offer/Pages/default.aspx"}, {"program": "Media and Communication Studies (Thesis)", "university": "Ankara University", "city": "Ankara", "country": "Turchia", "lat": 39.9334, "lon": 32.8597, "degree": "Master degree", "pace": "Full time", "duration": "12 mesi", "format": "On-Campus", "language": "English", "field": "Communication / Media", "page": "Mastersportal", "url": "https://www.mastersportal.com/search/master/communication-studies/europe", "official_url": "https://en.ankara.edu.tr/graduate-programs/"}, {"program": "Science Communication", "university": "UCL", "city": "London", "country": "Regno Unito", "lat": 51.5072, "lon": -0.1276, "degree": "Master degree", "pace": "Full time", "duration": "12 mesi", "format": "On-Campus", "language": "English", "field": "Communication / Media", "page": "Mastersportal", "url": "https://www.mastersportal.com/search/master/communication-studies/europe", "official_url": "https://www.ucl.ac.uk/prospective-students/graduate/taught-degrees"}, {"program": "Communication and Public Relations", "university": "Ulster University", "city": "Belfast", "country": "Regno Unito", "lat": 54.5973, "lon": -5.9301, "degree": "Master degree", "pace": "Full time", "duration": "12 mesi", "format": "On-Campus", "language": "English", "field": "Communication / Media", "page": "Mastersportal", "url": "https://www.mastersportal.com/search/master/communication-studies/europe", "official_url": "https://www.ulster.ac.uk/courses/postgraduate"}, {"program": "Media and Communications", "university": "University of Lincoln", "city": "Lincoln", "country": "Regno Unito", "lat": 53.2307, "lon": -0.5406, "degree": "Master degree", "pace": "Full time", "duration": "12 mesi", "format": "On-Campus", "language": "English", "field": "Communication / Media", "page": "Mastersportal", "url": "https://www.mastersportal.com/search/master/communication-studies/europe", "official_url": "https://www.lincoln.ac.uk/course/postgraduate/"}, {"program": "Digital Culture and Communication", "university": "University of Sheffield", "city": "Sheffield", "country": "Regno Unito", "lat": 53.3811, "lon": -1.4701, "degree": "Master degree", "pace": "Full time", "duration": "12 mesi", "format": "On-Campus", "language": "English", "field": "Communication / Media", "page": "Mastersportal", "url": "https://www.mastersportal.com/search/master/communication-studies/europe", "official_url": "https://www.sheffield.ac.uk/postgraduate/taught/courses"}, {"program": "Political Communication", "university": "University of Leeds", "city": "Leeds", "country": "Regno Unito", "lat": 53.8008, "lon": -1.5491, "degree": "Master degree", "pace": "Full time", "duration": "12 mesi", "format": "On-Campus", "language": "English", "field": "Communication / Media", "page": "Mastersportal", "url": "https://www.mastersportal.com/search/master/communication-studies/europe", "official_url": "https://courses.leeds.ac.uk/"}, {"program": "Global Marketing and Communications", "university": "The University for the Creative Arts", "city": "Epsom", "country": "Regno Unito", "lat": 51.3304, "lon": -0.2697, "degree": "Master degree", "pace": "Full time", "duration": "12 mesi", "format": "On-Campus", "language": "English", "field": "Communication / Media", "page": "Mastersportal", "url": "https://www.mastersportal.com/search/master/communication-studies/europe", "official_url": "https://www.uca.ac.uk/study/courses/postgraduate/"}, {"program": "Media and Communication Systems", "university": "Istanbul Bilgi University", "city": "Istanbul", "country": "Turchia", "lat": 41.0082, "lon": 28.9784, "degree": "Master degree", "pace": "Full time", "duration": "12 mesi", "format": "On-Campus", "language": "English", "field": "Communication / Media", "page": "Mastersportal", "url": "https://www.mastersportal.com/search/master/communication-studies/europe", "official_url": "https://www.bilgi.edu.tr/en/academic/graduate/"}, {"program": "Applied Intercultural Communications", "university": "Trinity College Dublin", "city": "Dublin", "country": "Irlanda", "lat": 53.3498, "lon": -6.2603, "degree": "Master degree", "pace": "Full time", "duration": "12 mesi", "format": "On-Campus", "language": "English", "field": "Communication / Media", "page": "Mastersportal", "url": "https://www.mastersportal.com/search/master/communication-studies/europe", "official_url": "https://www.tcd.ie/courses/postgraduate/courses/applied-intercultural-communications-mphil/"}, {"program": "Communication", "university": "Royal College of Art", "city": "London", "country": "Regno Unito", "lat": 51.5072, "lon": -0.1276, "degree": "Master degree", "pace": "Full time", "duration": "12 mesi", "format": "On-Campus", "language": "English", "field": "Communication / Media", "page": "Mastersportal", "url": "https://www.mastersportal.com/search/master/communication-studies/europe", "official_url": "https://www.rca.ac.uk/study/programme-finder/"}, {"program": "Digital Media and Global Communication", "university": "University of East Anglia", "city": "Norwich", "country": "Regno Unito", "lat": 52.6309, "lon": 1.2974, "degree": "Master degree", "pace": "Full time", "duration": "12 mesi", "format": "On-Campus", "language": "English", "field": "Communication / Media", "page": "Mastersportal", "url": "https://www.mastersportal.com/search/master/communication-studies/europe", "official_url": "https://www.uea.ac.uk/course-finder"}, {"program": "Media and Communications", "university": "Canterbury Christ Church University", "city": "Canterbury", "country": "Regno Unito", "lat": 51.2802, "lon": 1.0789, "degree": "Master degree", "pace": "Full time", "duration": "12 mesi", "format": "On-Campus", "language": "English", "field": "Communication / Media", "page": "Mastersportal", "url": "https://www.mastersportal.com/search/master/communication-studies/europe", "official_url": "https://www.canterbury.ac.uk/study-here/courses/postgraduate-courses"}, {"program": "Communication and Information Sciences - Multimodal Communication", "university": "Vrije Universiteit Amsterdam", "city": "Amsterdam", "country": "Paesi Bassi", "lat": 52.3676, "lon": 4.9041, "degree": "Master degree", "pace": "Full time", "duration": "12 mesi", "format": "On-Campus", "language": "English", "field": "Communication / Media", "page": "Mastersportal", "url": "https://www.mastersportal.com/search/master/communication-studies/europe", "official_url": "https://vu.nl/en/education/master/multimodal-communication"}, {"program": "Media and Communications", "university": "Goldsmiths, University of London", "city": "London", "country": "Regno Unito", "lat": 51.5072, "lon": -0.1276, "degree": "Master degree", "pace": "Full time", "duration": "12 mesi", "format": "On-Campus", "language": "English", "field": "Communication / Media", "page": "Mastersportal", "url": "https://www.mastersportal.com/search/master/communication-studies/europe", "official_url": "https://www.gold.ac.uk/pg/"}, {"program": "Communication Science - Corporate Communication", "university": "University of Amsterdam", "city": "Amsterdam", "country": "Paesi Bassi", "lat": 52.3676, "lon": 4.9041, "degree": "Master degree", "pace": "Full time", "duration": "12 mesi", "format": "On-Campus", "language": "English", "field": "Communication / Media", "page": "Mastersportal", "url": "https://www.mastersportal.com/search/master/communication-studies/europe", "official_url": "https://www.uva.nl/shared-content/programmas/en/masters/communication-science-corporate-communication/corporate-communication.html"}, {"program": "Applied Linguistics and Communication", "university": "Birkbeck, University of London", "city": "London", "country": "Regno Unito", "lat": 51.5072, "lon": -0.1276, "degree": "Master degree", "pace": "Full time", "duration": "12 mesi", "format": "On-Campus", "language": "English", "field": "Communication / Media", "page": "Mastersportal", "url": "https://www.mastersportal.com/search/master/communication-studies/europe", "official_url": "https://www.bbk.ac.uk/courses/postgraduate"}, {"program": "Communication, Arts and Culture", "university": "University of Minho", "city": "Braga", "country": "Portogallo", "lat": 41.5454, "lon": -8.4265, "degree": "Master degree", "pace": "Full time", "duration": "12 mesi", "format": "On-Campus", "language": "English", "field": "Communication / Media", "page": "Mastersportal", "url": "https://www.mastersportal.com/search/master/communication-studies/europe", "official_url": "https://www.uminho.pt/EN/education/educational-offer/Pages/default.aspx"}, {"program": "Communication", "university": "Yasar University", "city": "Izmir", "country": "Turchia", "lat": 38.4237, "lon": 27.1428, "degree": "Master degree", "pace": "Full time", "duration": "12 mesi", "format": "On-Campus", "language": "English", "field": "Communication / Media", "page": "Mastersportal", "url": "https://www.mastersportal.com/search/master/communication-studies/europe", "official_url": "https://www.yasar.edu.tr/en/graduate-programs/"}, {"program": "Digital Communication Environments", "university": "University of Applied Sciences and Arts Northwestern Switzerland", "city": "Basel", "country": "Svizzera", "lat": 47.5596, "lon": 7.5886, "degree": "Master degree", "pace": "Full time", "duration": "12 mesi", "format": "On-Campus", "language": "English", "field": "Communication / Media", "page": "Mastersportal", "url": "https://www.mastersportal.com/search/master/communication-studies/europe", "official_url": "https://www.fhnw.ch/en/degree-programmes"}, {"program": "Communication and Media", "university": "University College Dublin", "city": "Dublin", "country": "Irlanda", "lat": 53.3498, "lon": -6.2603, "degree": "Master degree", "pace": "Full time", "duration": "12 mesi", "format": "On-Campus", "language": "English", "field": "Communication / Media", "page": "Mastersportal", "url": "https://www.mastersportal.com/search/master/communication-studies/europe", "official_url": "https://hub.ucd.ie/usis/!W_HU_MENU.P_PUBLISH?MAJR=W440&p_tag=PROG"}, {"program": "Communication and Information", "university": "University of Amsterdam", "city": "Amsterdam", "country": "Paesi Bassi", "lat": 52.3676, "lon": 4.9041, "degree": "Master degree", "pace": "Full time", "duration": "12 mesi", "format": "On-Campus", "language": "English", "field": "Communication / Media", "page": "Mastersportal", "url": "https://www.mastersportal.com/search/master/communication-studies/europe", "official_url": "https://www.uva.nl/shared-content/programmas/en/dual-masters/communication-and-information/communication-and-information.html"}, {"program": "Strategic Communication and Governance", "university": "Vidzeme University of Applied Sciences", "city": "Valmiera", "country": "Lettonia", "lat": 57.5385, "lon": 25.4264, "degree": "Master degree", "pace": "Full time", "duration": "12 mesi", "format": "On-Campus", "language": "English", "field": "Communication / Media", "page": "Mastersportal", "url": "https://www.mastersportal.com/search/master/communication-studies/europe", "official_url": "https://va.lv/en/studies/master-programmes"}, {"program": "Communication Science - Media Psychology", "university": "Vrije Universiteit Amsterdam", "city": "Amsterdam", "country": "Paesi Bassi", "lat": 52.3676, "lon": 4.9041, "degree": "Master degree", "pace": "Full time", "duration": "12-24 mesi", "format": "On-Campus", "language": "English", "field": "Communication / Media", "page": "Mastersportal", "url": "https://www.mastersportal.com/search/master/communication-studies/europe", "official_url": "https://vu.nl/en/education/master/communication-and-information-studies"}, {"program": "Communication for Social Change", "university": "Richmond American University in London", "city": "London", "country": "Regno Unito", "lat": 51.5072, "lon": -0.1276, "degree": "Master degree", "pace": "Full time", "duration": "12-24 mesi", "format": "On-Campus", "language": "English", "field": "Communication / Media", "page": "Mastersportal", "url": "https://www.mastersportal.com/search/master/communication-studies/europe", "official_url": "https://www.richmond.ac.uk/undergraduate-and-postgraduate/"}, {"program": "International Relations and Global Communications", "university": "Manchester Metropolitan University", "city": "Manchester", "country": "Regno Unito", "lat": 53.4808, "lon": -2.2426, "degree": "Master degree", "pace": "Full time", "duration": "12-24 mesi", "format": "On-Campus", "language": "English", "field": "Communication / Media", "page": "Mastersportal", "url": "https://www.mastersportal.com/search/master/communication-studies/europe", "official_url": "https://www.mmu.ac.uk/study/postgraduate"}, {"program": "Language, Globalization and Intercultural Communication", "university": "University of Jyväskylä", "city": "Jyväskylä", "country": "Finlandia", "lat": 62.2426, "lon": 25.7473, "degree": "Master degree", "pace": "Full time", "duration": "12-24 mesi", "format": "On-Campus", "language": "English", "field": "Communication / Media", "page": "Mastersportal", "url": "https://www.mastersportal.com/search/master/communication-studies/europe", "official_url": "https://www.jyu.fi/en/apply/masters-programmes/masters-degree-programme-in-language-globalization-and-intercultural-communication"}, {"program": "Communication Science - Research Master's (Academic)", "university": "University of Amsterdam", "city": "Amsterdam", "country": "Paesi Bassi", "lat": 52.3676, "lon": 4.9041, "degree": "Master degree", "pace": "Full time", "duration": "12-24 mesi", "format": "On-Campus", "language": "English", "field": "Communication / Media", "page": "Mastersportal", "url": "https://www.mastersportal.com/search/master/communication-studies/europe", "official_url": "https://www.uva.nl/shared-content/programmas/en/research-masters/communication-science/communication-science-research-msc.html"}, {"program": "Cognition and Communication", "university": "University of Copenhagen", "city": "Copenhagen", "country": "Danimarca", "lat": 55.6761, "lon": 12.5683, "degree": "Master degree", "pace": "Full time", "duration": "12-24 mesi", "format": "On-Campus", "language": "English", "field": "Communication / Media", "page": "Mastersportal", "url": "https://www.mastersportal.com/search/master/communication-studies/europe", "official_url": "https://studies.ku.dk/masters/cognition-and-communication/"}, {"program": "Communication", "university": "University of Gothenburg", "city": "Göteborg", "country": "Svezia", "lat": 57.7089, "lon": 11.9746, "degree": "Master degree", "pace": "Full time", "duration": "12-24 mesi", "format": "On-Campus", "language": "English", "field": "Communication / Media", "page": "Mastersportal", "url": "https://www.mastersportal.com/search/master/communication-studies/europe", "official_url": "https://www.gu.se/en/study-gothenburg/masters-programme-in-communication-n2com"}, {"program": "Media, Communication and Development", "university": "London School of Economics and Political Science", "city": "London", "country": "Regno Unito", "lat": 51.5072, "lon": -0.1276, "degree": "Master degree", "pace": "Full time", "duration": "12-24 mesi", "format": "On-Campus", "language": "English", "field": "Communication / Media", "page": "Mastersportal", "url": "https://www.mastersportal.com/search/master/communication-studies/europe", "official_url": "https://www.lse.ac.uk/study-at-lse/Graduate/Available-programmes"}, {"program": "Culture, Communication and Globalization", "university": "Aalborg University", "city": "Aalborg", "country": "Danimarca", "lat": 57.0488, "lon": 9.9217, "degree": "Master degree", "pace": "Full time", "duration": "12-24 mesi", "format": "On-Campus", "language": "English", "field": "Communication / Media", "page": "Mastersportal", "url": "https://www.mastersportal.com/search/master/communication-studies/europe", "official_url": "https://www.en.aau.dk/education/master/culture-communication-globalization"}, {"program": "Media and Communication Industries", "university": "University of East London", "city": "London", "country": "Regno Unito", "lat": 51.5072, "lon": -0.1276, "degree": "Master degree", "pace": "Full time", "duration": "12-24 mesi", "format": "On-Campus", "language": "English", "field": "Communication / Media", "page": "Mastersportal", "url": "https://www.mastersportal.com/search/master/communication-studies/europe", "official_url": "https://www.uel.ac.uk/postgraduate/courses"}, {"program": "Communications, Media and Creative Industries", "university": "Sciences Po", "city": "Paris", "country": "Francia", "lat": 48.8566, "lon": 2.3522, "degree": "Master degree", "pace": "Full time", "duration": "12-24 mesi", "format": "On-Campus", "language": "English", "field": "Communication / Media", "page": "Mastersportal", "url": "https://www.mastersportal.com/search/master/communication-studies/europe", "official_url": "https://www.sciencespo.fr/en/education/graduate/"}, {"program": "Communication and Information Studies - Dialogue, Health and Society", "university": "Vrije Universiteit Amsterdam", "city": "Amsterdam", "country": "Paesi Bassi", "lat": 52.3676, "lon": 4.9041, "degree": "Master degree", "pace": "Full time", "duration": "12-24 mesi", "format": "On-Campus", "language": "English", "field": "Communication / Media", "page": "Mastersportal", "url": "https://www.mastersportal.com/search/master/communication-studies/europe", "official_url": "https://vu.nl/en/education/master/dialogue-health-and-society"}, {"program": "Promotional Media", "university": "University of Leeds", "city": "Leeds", "country": "Regno Unito", "lat": 53.8008, "lon": -1.5491, "degree": "Master degree", "pace": "Full time", "duration": "12-24 mesi", "format": "On-Campus", "language": "English", "field": "Communication / Media", "page": "Mastersportal", "url": "https://www.mastersportal.com/search/master/communication-studies/europe", "official_url": "https://courses.leeds.ac.uk/"}, {"program": "Global Media and Communications", "university": "Nottingham Trent University", "city": "Nottingham", "country": "Regno Unito", "lat": 52.9548, "lon": -1.1581, "degree": "Master degree", "pace": "Full time", "duration": "12-24 mesi", "format": "On-Campus", "language": "English", "field": "Communication / Media", "page": "Mastersportal", "url": "https://www.mastersportal.com/search/master/communication-studies/europe", "official_url": "https://www.ntu.ac.uk/study-and-courses/postgraduate"}, {"program": "Media and Communications (Research)", "university": "London School of Economics and Political Science", "city": "London", "country": "Regno Unito", "lat": 51.5072, "lon": -0.1276, "degree": "Master degree", "pace": "Full time", "duration": "12-24 mesi", "format": "On-Campus", "language": "English", "field": "Communication / Media", "page": "Mastersportal", "url": "https://www.mastersportal.com/search/master/communication-studies/europe", "official_url": "https://www.lse.ac.uk/study-at-lse/Graduate/Available-programmes"}, {"program": "Intercultural Communication", "university": "University of Opole", "city": "Opole", "country": "Polonia", "lat": 50.6751, "lon": 17.9213, "degree": "Master degree", "pace": "Full time", "duration": "12-24 mesi", "format": "On-Campus", "language": "English", "field": "Communication / Media", "page": "Mastersportal", "url": "https://www.mastersportal.com/search/master/communication-studies/europe", "official_url": "https://hello.uni.opole.pl/study-programs/"}, {"program": "Intercultural Communication", "university": "University of Applied Languages", "city": "München", "country": "Germania", "lat": 48.1351, "lon": 11.582, "degree": "Master degree", "pace": "Full time", "duration": "12-24 mesi", "format": "On-Campus", "language": "English", "field": "Communication / Media", "page": "Mastersportal", "url": "https://www.mastersportal.com/search/master/communication-studies/europe", "official_url": "https://www.sdi-muenchen.de/en/study-programs/"}, {"program": "Specialized Communication", "university": "University of Barcelona", "city": "Barcelona", "country": "Spagna", "lat": 41.3851, "lon": 2.1734, "degree": "Master degree", "pace": "Full time", "duration": "12-24 mesi", "format": "On-Campus", "language": "English", "field": "Communication / Media", "page": "Mastersportal", "url": "https://www.mastersportal.com/search/master/communication-studies/europe", "official_url": "https://web.ub.edu/en/web/estudis/masters-universitaris"}, {"program": "Strategic Communication and Public Relations (Joint Degree UPF Barcelona)", "university": "University of Stirling", "city": "Stirling", "country": "Regno Unito", "lat": 56.1165, "lon": -3.9369, "degree": "Master degree", "pace": "Full time", "duration": "12-24 mesi", "format": "On-Campus", "language": "English", "field": "Communication / Media", "page": "Mastersportal", "url": "https://www.mastersportal.com/search/master/communication-studies/europe", "official_url": "https://www.stir.ac.uk/courses/pg-taught/"}, {"program": "Public Relations and Digital Communications", "university": "Griffith College", "city": "Dublin", "country": "Irlanda", "lat": 53.3498, "lon": -6.2603, "degree": "Master degree", "pace": "Full time", "duration": "12-24 mesi", "format": "On-Campus", "language": "English", "field": "Communication / Media", "page": "Mastersportal", "url": "https://www.mastersportal.com/search/master/communication-studies/europe", "official_url": "https://www.griffith.ie/faculties/journalism-media-communications/courses/ma-in-public-relations-and-digital-communications"}, {"program": "Political Communication and Media", "university": "University of Strathclyde", "city": "Glasgow", "country": "Regno Unito", "lat": 55.8642, "lon": -4.2518, "degree": "Master degree", "pace": "Full time", "duration": "12-24 mesi", "format": "On-Campus", "language": "English", "field": "Communication / Media", "page": "Mastersportal", "url": "https://www.mastersportal.com/search/master/communication-studies/europe", "official_url": "https://www.strath.ac.uk/courses/postgraduatetaught/"}, {"program": "Intercultural Communication and European Studies", "university": "Fulda University of Applied Sciences", "city": "Fulda", "country": "Germania", "lat": 50.5558, "lon": 9.6808, "degree": "Master degree", "pace": "Full time", "duration": "12-24 mesi", "format": "On-Campus", "language": "English", "field": "Communication / Media", "page": "Mastersportal", "url": "https://www.mastersportal.com/search/master/communication-studies/europe", "official_url": "https://www.hs-fulda.de/en/studies/study-programmes"}, {"program": "Media and Communications", "university": "City St George's, University of London", "city": "London", "country": "Regno Unito", "lat": 51.5072, "lon": -0.1276, "degree": "Master degree", "pace": "Full time", "duration": "12-24 mesi", "format": "On-Campus", "language": "English", "field": "Communication / Media", "page": "Mastersportal", "url": "https://www.mastersportal.com/search/master/communication-studies/europe", "official_url": "https://www.citystgeorges.ac.uk/prospective-students/courses/postgraduate"}, {"program": "Media and Communication Science", "university": "Ilmenau University of Technology", "city": "Ilmenau", "country": "Germania", "lat": 50.6833, "lon": 10.9167, "degree": "Master degree", "pace": "Full time", "duration": "12-24 mesi", "format": "On-Campus", "language": "English", "field": "Communication / Media", "page": "Mastersportal", "url": "https://www.mastersportal.com/search/master/communication-studies/europe", "official_url": "https://www.tu-ilmenau.de/en/studies/degree-programmes"}, {"program": "Communication Science - Political Communication", "university": "University of Amsterdam", "city": "Amsterdam", "country": "Paesi Bassi", "lat": 52.3676, "lon": 4.9041, "degree": "Master degree", "pace": "Full time", "duration": "12-24 mesi", "format": "On-Campus", "language": "English", "field": "Communication / Media", "page": "Mastersportal", "url": "https://www.mastersportal.com/search/master/communication-studies/europe", "official_url": "https://www.uva.nl/shared-content/programmas/en/masters/communication-science-political-communication/political-communication.html"}, {"program": "Communication Science - Entertainment Communication", "university": "University of Amsterdam", "city": "Amsterdam", "country": "Paesi Bassi", "lat": 52.3676, "lon": 4.9041, "degree": "Master degree", "pace": "Full time", "duration": "12-24 mesi", "format": "On-Campus", "language": "English", "field": "Communication / Media", "page": "Mastersportal", "url": "https://www.mastersportal.com/search/master/communication-studies/europe", "official_url": "https://www.uva.nl/shared-content/programmas/en/masters/communication-science-entertainment-communication/entertainment-communication.html"}, {"program": "Communication Science", "university": "University of Twente", "city": "Enschede", "country": "Paesi Bassi", "lat": 52.2215, "lon": 6.8937, "degree": "Master degree", "pace": "Full time", "duration": "12-24 mesi", "format": "On-Campus", "language": "English", "field": "Communication / Media", "page": "Mastersportal", "url": "https://www.mastersportal.com/search/master/communication-studies/europe", "official_url": "https://www.utwente.nl/en/education/master/programmes/communication-science/"}, {"program": "Communication and Media Studies", "university": "Budapest Metropolitan University", "city": "Budapest", "country": "Ungheria", "lat": 47.4979, "lon": 19.0402, "degree": "Master degree", "pace": "Full time", "duration": "12-24 mesi", "format": "On-Campus", "language": "English", "field": "Communication / Media", "page": "Mastersportal", "url": "https://www.mastersportal.com/search/master/communication-studies/europe", "official_url": "https://www.metropolitan.hu/en/programs"}, {"program": "Science Communication", "university": "University of Sheffield", "city": "Sheffield", "country": "Regno Unito", "lat": 53.3811, "lon": -1.4701, "degree": "Master degree", "pace": "Full time", "duration": "12-24 mesi", "format": "On-Campus", "language": "English", "field": "Communication / Media", "page": "Mastersportal", "url": "https://www.mastersportal.com/search/master/communication-studies/europe", "official_url": "https://www.sheffield.ac.uk/postgraduate/taught/courses"}, {"program": "Media and Communications (Data and Society)", "university": "London School of Economics and Political Science", "city": "London", "country": "Regno Unito", "lat": 51.5072, "lon": -0.1276, "degree": "Master degree", "pace": "Full time", "duration": "12-24 mesi", "format": "On-Campus", "language": "English", "field": "Communication / Media", "page": "Mastersportal", "url": "https://www.mastersportal.com/search/master/communication-studies/europe", "official_url": "https://www.lse.ac.uk/study-at-lse/Graduate/Available-programmes"}, {"program": "Social and Public Communication", "university": "London School of Economics and Political Science", "city": "London", "country": "Regno Unito", "lat": 51.5072, "lon": -0.1276, "degree": "Master degree", "pace": "Full time", "duration": "12-24 mesi", "format": "On-Campus", "language": "English", "field": "Communication / Media", "page": "Mastersportal", "url": "https://www.mastersportal.com/search/master/communication-studies/europe", "official_url": "https://www.lse.ac.uk/study-at-lse/Graduate/Available-programmes"}, {"program": "Intercultural Communication and Education", "university": "Durham University", "city": "Durham", "country": "Regno Unito", "lat": 54.7753, "lon": -1.5849, "degree": "Master degree", "pace": "Full time", "duration": "12-24 mesi", "format": "On-Campus", "language": "English", "field": "Communication / Media", "page": "Mastersportal", "url": "https://www.mastersportal.com/search/master/communication-studies/europe", "official_url": "https://www.durham.ac.uk/study/courses/postgraduate/"}, {"program": "Communication and Media", "university": "University of Leeds", "city": "Leeds", "country": "Regno Unito", "lat": 53.8008, "lon": -1.5491, "degree": "Master degree", "pace": "Full time", "duration": "12-24 mesi", "format": "On-Campus", "language": "English", "field": "Communication / Media", "page": "Mastersportal", "url": "https://www.mastersportal.com/search/master/communication-studies/europe", "official_url": "https://courses.leeds.ac.uk/"}, {"program": "International Communication", "university": "University of Leeds", "city": "Leeds", "country": "Regno Unito", "lat": 53.8008, "lon": -1.5491, "degree": "Master degree", "pace": "Full time", "duration": "12-24 mesi", "format": "On-Campus", "language": "English", "field": "Communication / Media", "page": "Mastersportal", "url": "https://www.mastersportal.com/search/master/communication-studies/europe", "official_url": "https://courses.leeds.ac.uk/"}, {"program": "Communication and Journalism Research for a Sustainable Society (ComSustain)", "university": "University of Hamburg", "city": "Hamburg", "country": "Germania", "lat": 53.5511, "lon": 9.9937, "degree": "Master degree", "pace": "Full time", "duration": "12-24 mesi", "format": "On-Campus", "language": "English", "field": "Communication / Media", "page": "Mastersportal", "url": "https://www.mastersportal.com/search/master/communication-studies/europe", "official_url": "https://www.uni-hamburg.de/en/campuscenter/studienangebot.html"}, {"program": "Communication Studies", "university": "Kadir Has University", "city": "Istanbul", "country": "Turchia", "lat": 41.0082, "lon": 28.9784, "degree": "Master degree", "pace": "Full time", "duration": "12-24 mesi", "format": "On-Campus", "language": "English", "field": "Communication / Media", "page": "Mastersportal", "url": "https://www.mastersportal.com/search/master/communication-studies/europe", "official_url": "https://www.khas.edu.tr/en/graduate-programs/"}, {"program": "Journalism and Digital Communication", "university": "University of Limerick", "city": "Limerick", "country": "Irlanda", "lat": 52.6638, "lon": -8.6267, "degree": "Master degree", "pace": "Full time", "duration": "12-24 mesi", "format": "On-Campus", "language": "English", "field": "Communication / Media", "page": "Mastersportal", "url": "https://www.mastersportal.com/search/master/communication-studies/europe", "official_url": "https://www.ul.ie/gps/courses/journalism-and-digital-communication-ma"}, {"program": "Journalism", "university": "Dublin City University", "city": "Dublin", "country": "Irlanda", "lat": 53.3498, "lon": -6.2603, "degree": "MA/MSc", "pace": "Full time", "duration": "12 mesi", "format": "On-Campus", "language": "English", "field": "Communication / Media", "page": "Educations", "url": "https://www.educations.com", "official_url": "https://www.dcu.ie/courses/postgraduate/school-communications/ma-journalism"}, {"program": "Music, Sound, Culture and Media", "university": "Dublin City University", "city": "Dublin", "country": "Irlanda", "lat": 53.3498, "lon": -6.2603, "degree": "MA/MSc", "pace": "Full time", "duration": "12 mesi", "format": "On-Campus", "language": "English", "field": "Communication / Media", "page": "Educations", "url": "https://www.educations.com", "official_url": "https://www.dcu.ie/courses/postgraduate/school-theology-philosophy-and-music/ma-music-sound-culture-and-media"}, {"program": "Digital Media", "university": "University of Southampton", "city": "Southampton", "country": "Regno Unito", "lat": 50.9097, "lon": -1.4044, "degree": "MA/MSc", "pace": "Full time", "duration": "12 mesi", "format": "On-Campus", "language": "English", "field": "Communication / Media", "page": "Educations", "url": "https://www.educations.com", "official_url": "https://www.southampton.ac.uk/courses/postgraduate-taught"}, {"program": "Emerging Media", "university": "Dublin City University", "city": "Dublin", "country": "Irlanda", "lat": 53.3498, "lon": -6.2603, "degree": "MA/MSc", "pace": "Full time", "duration": "12 mesi", "format": "On-Campus", "language": "English", "field": "Communication / Media", "page": "Educations", "url": "https://www.educations.com", "official_url": "https://www.dcu.ie/courses/postgraduate/school-communications/msc-emerging-media"}, {"program": "Digital Media Innovation", "university": "University of Bristol", "city": "Bristol", "country": "Regno Unito", "lat": 51.4545, "lon": -2.5879, "degree": "MA/MSc", "pace": "Full time", "duration": "12 mesi", "format": "On-Campus", "language": "English", "field": "Communication / Media", "page": "Educations", "url": "https://www.educations.com", "official_url": "https://www.bristol.ac.uk/study/postgraduate/search/"}, {"program": "Climate Change: Policy, Media and Society", "university": "Dublin City University", "city": "Dublin", "country": "Irlanda", "lat": 53.3498, "lon": -6.2603, "degree": "MA/MSc", "pace": "Full time", "duration": "12 mesi", "format": "On-Campus", "language": "English", "field": "Communication / Media", "page": "Educations", "url": "https://www.educations.com", "official_url": "https://www.dcu.ie/courses/postgraduate/school-law-and-government/msc-climate-change-policy-media-and-society"}, {"program": "Promotional Media", "university": "University of Kent", "city": "Canterbury", "country": "Regno Unito", "lat": 51.2802, "lon": 1.0789, "degree": "MA/MSc", "pace": "Full time", "duration": "12 mesi", "format": "On-Campus", "language": "English", "field": "Communication / Media", "page": "Educations", "url": "https://www.educations.com", "official_url": "https://www.kent.ac.uk/courses/postgraduate"}, {"program": "Digital Media and Creative Industries", "university": "University of Birmingham", "city": "Birmingham", "country": "Regno Unito", "lat": 52.4862, "lon": -1.8904, "degree": "MA/MSc", "pace": "Full time", "duration": "12 mesi", "format": "On-Campus", "language": "English", "field": "Communication / Media", "page": "Educations", "url": "https://www.educations.com", "official_url": "https://www.birmingham.ac.uk/study/postgraduate/subjects"}, {"program": "Global Media", "university": "University of Westminster", "city": "London", "country": "Regno Unito", "lat": 51.5072, "lon": -0.1276, "degree": "MA/MSc", "pace": "Full time", "duration": "12 mesi", "format": "On-Campus", "language": "English", "field": "Communication / Media", "page": "Educations", "url": "https://www.educations.com", "official_url": "https://www.westminster.ac.uk/postgraduate-courses"}, {"program": "Digital Media, Culture and Society", "university": "University of Manchester", "city": "Manchester", "country": "Regno Unito", "lat": 53.4808, "lon": -2.2426, "degree": "MA/MSc", "pace": "Full time", "duration": "12 mesi", "format": "On-Campus", "language": "English", "field": "Communication / Media", "page": "Educations", "url": "https://www.educations.com", "official_url": "https://www.manchester.ac.uk/study/masters/courses/list/"}, {"program": "Multimedia Journalism", "university": "Manchester Metropolitan University", "city": "Manchester", "country": "Regno Unito", "lat": 53.4808, "lon": -2.2426, "degree": "MA/MSc", "pace": "Full time", "duration": "12 mesi", "format": "On-Campus", "language": "English", "field": "Communication / Media", "page": "Educations", "url": "https://www.educations.com", "official_url": "https://www.mmu.ac.uk/study/postgraduate"}, {"program": "Media and Broadcast Production", "university": "Queen's University Belfast", "city": "Belfast", "country": "Regno Unito", "lat": 54.5973, "lon": -5.9301, "degree": "MA/MSc", "pace": "Full time", "duration": "12 mesi", "format": "On-Campus", "language": "English", "field": "Communication / Media", "page": "Educations", "url": "https://www.educations.com", "official_url": "https://www.qub.ac.uk/courses/postgraduate-taught/"}, {"program": "Journalism", "university": "Södertörn University", "city": "Stockholm", "country": "Svezia", "lat": 59.3293, "lon": 18.0686, "degree": "MA/MSc", "pace": "Full time", "duration": "12 mesi", "format": "On-Campus", "language": "English", "field": "Communication / Media", "page": "Educations", "url": "https://www.educations.com", "official_url": "https://www.sh.se/english/sodertorn-university/programmes--courses/masters-programmes/journalism"}, {"program": "Global Journalism", "university": "SOAS University of London", "city": "London", "country": "Regno Unito", "lat": 51.5072, "lon": -0.1276, "degree": "MA/MSc", "pace": "Full time", "duration": "12 mesi", "format": "On-Campus", "language": "English", "field": "Communication / Media", "page": "Educations", "url": "https://www.educations.com", "official_url": "https://www.soas.ac.uk/study/find-course"}, {"program": "Arts and Culture: Media, Culture and Environment", "university": "Vrije Universiteit Amsterdam", "city": "Amsterdam", "country": "Paesi Bassi", "lat": 52.3676, "lon": 4.9041, "degree": "MA/MSc", "pace": "Full time", "duration": "12 mesi", "format": "On-Campus", "language": "English", "field": "Communication / Media", "page": "Educations", "url": "https://www.educations.com", "official_url": "https://vu.nl/en/education/master/arts-and-culture"}, {"program": "Investigative and Human Rights Journalism", "university": "SOAS University of London", "city": "London", "country": "Regno Unito", "lat": 51.5072, "lon": -0.1276, "degree": "MA/MSc", "pace": "Full time", "duration": "12 mesi", "format": "On-Campus", "language": "English", "field": "Communication / Media", "page": "Educations", "url": "https://www.educations.com", "official_url": "https://www.soas.ac.uk/study/find-course"}, {"program": "Interactive Media Practice", "university": "University of Westminster", "city": "London", "country": "Regno Unito", "lat": 51.5072, "lon": -0.1276, "degree": "MA/MSc", "pace": "Full time", "duration": "12 mesi", "format": "On-Campus", "language": "English", "field": "Communication / Media", "page": "Educations", "url": "https://www.educations.com", "official_url": "https://www.westminster.ac.uk/postgraduate-courses"}, {"program": "Film and Television: Research and Production", "university": "University of Birmingham", "city": "Birmingham", "country": "Regno Unito", "lat": 52.4862, "lon": -1.8904, "degree": "MA/MSc", "pace": "Full time", "duration": "12 mesi", "format": "On-Campus", "language": "English", "field": "Communication / Media", "page": "Educations", "url": "https://www.educations.com", "official_url": "https://www.birmingham.ac.uk/study/postgraduate/subjects"}, {"program": "Global Media Industries", "university": "King's College London", "city": "London", "country": "Regno Unito", "lat": 51.5072, "lon": -0.1276, "degree": "MA/MSc", "pace": "Full time", "duration": "12 mesi", "format": "On-Campus", "language": "English", "field": "Communication / Media", "page": "Educations", "url": "https://www.educations.com", "official_url": "https://www.kcl.ac.uk/study/postgraduate-taught/courses"}, {"program": "Political Communication", "university": "Dublin City University", "city": "Dublin", "country": "Irlanda", "lat": 53.3498, "lon": -6.2603, "degree": "MA/MSc", "pace": "Full time", "duration": "12 mesi", "format": "On-Campus", "language": "English", "field": "Communication / Media", "page": "Educations", "url": "https://www.educations.com", "official_url": "https://www.dcu.ie/courses/postgraduate/school-communications/ma-political-communication"}, {"program": "International Sports Journalism", "university": "St Mary's University Twickenham, London", "city": "Twickenham", "country": "Regno Unito", "lat": 51.4446, "lon": -0.337, "degree": "MA/MSc", "pace": "Full time", "duration": "12 mesi", "format": "On-Campus", "language": "English", "field": "Communication / Media", "page": "Educations", "url": "https://www.educations.com", "official_url": "https://www.stmarys.ac.uk/postgraduate-courses-london/"}, {"program": "AI, Data and Communication", "university": "University of Westminster", "city": "London", "country": "Regno Unito", "lat": 51.5072, "lon": -0.1276, "degree": "MA/MSc", "pace": "Full time", "duration": "12 mesi", "format": "On-Campus", "language": "English", "field": "Communication / Media", "page": "Educations", "url": "https://www.educations.com", "official_url": "https://www.westminster.ac.uk/postgraduate-courses"}, {"program": "Media, Campaigning and Social Change", "university": "University of Westminster", "city": "London", "country": "Regno Unito", "lat": 51.5072, "lon": -0.1276, "degree": "MA/MSc", "pace": "Full time", "duration": "12 mesi", "format": "On-Campus", "language": "English", "field": "Communication / Media", "page": "Educations", "url": "https://www.educations.com", "official_url": "https://www.westminster.ac.uk/postgraduate-courses"}, {"program": "Global Data Journalism", "university": "SOAS University of London", "city": "London", "country": "Regno Unito", "lat": 51.5072, "lon": -0.1276, "degree": "MA/MSc", "pace": "Full time", "duration": "12 mesi", "format": "On-Campus", "language": "English", "field": "Communication / Media", "page": "Educations", "url": "https://www.educations.com", "official_url": "https://www.soas.ac.uk/study/find-course"}, {"program": "Content & Media Strategy", "university": "NHL Stenden University of Applied Sciences", "city": "Leeuwarden", "country": "Paesi Bassi", "lat": 53.2012, "lon": 5.7999, "degree": "MA/MSc", "pace": "Full time", "duration": "12 mesi", "format": "On-Campus", "language": "English", "field": "Communication / Media", "page": "Educations", "url": "https://www.educations.com", "official_url": "https://www.nhlstenden.com/en/courses/master-content-and-media-strategy"}, {"program": "Cultural and Creative Industries", "university": "King's College London", "city": "London", "country": "Regno Unito", "lat": 51.5072, "lon": -0.1276, "degree": "MA/MSc", "pace": "Full time", "duration": "12 mesi", "format": "On-Campus", "language": "English", "field": "Communication / Media", "page": "Educations", "url": "https://www.educations.com", "official_url": "https://www.kcl.ac.uk/study/postgraduate-taught/courses"}, {"program": "Psychology of the Digital Media", "university": "Erasmus University Rotterdam", "city": "Rotterdam", "country": "Paesi Bassi", "lat": 51.9244, "lon": 4.4777, "degree": "MA/MSc", "pace": "Full time", "duration": "12 mesi", "format": "On-Campus", "language": "English", "field": "Communication / Media", "page": "Educations", "url": "https://www.educations.com", "official_url": "https://www.eur.nl/en/master/psychology-digital-media"}, {"program": "Strategic Communication & Public Relations", "university": "The American College of Greece", "city": "Athens", "country": "Grecia", "lat": 37.9838, "lon": 23.7275, "degree": "MA/MSc", "pace": "Full time", "duration": "12 mesi", "format": "On-Campus", "language": "English", "field": "Communication / Media", "page": "Educations", "url": "https://www.educations.com", "official_url": "https://www.acg.edu/graduate/graduate-programs/"}, {"program": "International Communication", "university": "Leeds Beckett University", "city": "Leeds", "country": "Regno Unito", "lat": 53.8008, "lon": -1.5491, "degree": "MA/MSc", "pace": "Full time", "duration": "12 mesi", "format": "On-Campus", "language": "English", "field": "Communication / Media", "page": "Educations", "url": "https://www.educations.com", "official_url": "https://www.leedsbeckett.ac.uk/courses/"}, {"program": "Photojournalism and Global Justice", "university": "SOAS University of London", "city": "London", "country": "Regno Unito", "lat": 51.5072, "lon": -0.1276, "degree": "MA/MSc", "pace": "Full time", "duration": "12 mesi", "format": "On-Campus", "language": "English", "field": "Communication / Media", "page": "Educations", "url": "https://www.educations.com", "official_url": "https://www.soas.ac.uk/study/find-course"}, {"program": "Communication and Sports Broadcasting", "university": "Universidad Nebrija", "city": "Madrid", "country": "Spagna", "lat": 40.4168, "lon": -3.7038, "degree": "MA/MSc", "pace": "Full time", "duration": "12 mesi", "format": "On-Campus", "language": "English", "field": "Communication / Media", "page": "Educations", "url": "https://www.educations.com", "official_url": "https://www.nebrija.com/en/postgraduate-degree/"}, {"program": "Journalism", "university": "Kingston University", "city": "Kingston upon Thames", "country": "Regno Unito", "lat": 51.4123, "lon": -0.3007, "degree": "MA/MSc", "pace": "Full time", "duration": "12 mesi", "format": "On-Campus", "language": "English", "field": "Communication / Media", "page": "Educations", "url": "https://www.educations.com", "official_url": "https://www.kingston.ac.uk/postgraduate/courses/"}, {"program": "Science Communication for a Better Planet", "university": "University of Bristol", "city": "Bristol", "country": "Regno Unito", "lat": 51.4545, "lon": -2.5879, "degree": "MA/MSc", "pace": "Full time", "duration": "12 mesi", "format": "On-Campus", "language": "English", "field": "Communication / Media", "page": "Educations", "url": "https://www.educations.com", "official_url": "https://www.bristol.ac.uk/study/postgraduate/search/"}, {"program": "Communication and Digital Contents Creation", "university": "BAU, Centro Universitario de Artes y Diseño de Barcelona", "city": "Barcelona", "country": "Spagna", "lat": 41.3851, "lon": 2.1734, "degree": "MA/MSc", "pace": "Full time", "duration": "12 mesi", "format": "On-Campus", "language": "English", "field": "Communication / Media", "page": "Educations", "url": "https://www.educations.com", "official_url": "https://www.baued.es/en/masters-and-postgraduates"}, {"program": "Digital Culture and Society", "university": "King's College London", "city": "London", "country": "Regno Unito", "lat": 51.5072, "lon": -0.1276, "degree": "MA/MSc", "pace": "Full time", "duration": "12 mesi", "format": "On-Campus", "language": "English", "field": "Communication / Media", "page": "Educations", "url": "https://www.educations.com", "official_url": "https://www.kcl.ac.uk/study/postgraduate-taught/courses"}, {"program": "Communication Studies", "university": "United School for Liberal Studies", "city": "Barcelona", "country": "Spagna", "lat": 41.3851, "lon": 2.1734, "degree": "MA/Master", "pace": "Full time", "duration": "12 mesi", "format": "On-Campus", "language": "English", "field": "Communication / Media", "page": "Educations", "url": "https://www.educations.com", "official_url": "https://usl.education/Academic-Programs/Master-Programs"}, {"program": "Film, Television and Moving Image", "university": "University of Westminster", "city": "London", "country": "Regno Unito", "lat": 51.5072, "lon": -0.1276, "degree": "MA/Master", "pace": "Full time", "duration": "12 mesi", "format": "On-Campus", "language": "English", "field": "Communication / Media", "page": "Educations", "url": "https://www.educations.com", "official_url": "https://www.westminster.ac.uk/postgraduate-courses"}, {"program": "Virtual Production", "university": "Academy of Live Technology", "city": "South Kirkby", "country": "Regno Unito", "lat": 53.595, "lon": -1.317, "degree": "MA/Master", "pace": "Full time", "duration": "12 mesi", "format": "On-Campus", "language": "English", "field": "Communication / Media", "page": "Educations", "url": "https://www.educations.com", "official_url": "https://academyoflivetechnology.co.uk/courses/"}, {"program": "Creative Industries", "university": "The University of Edinburgh", "city": "Edinburgh", "country": "Regno Unito", "lat": 55.9533, "lon": -3.1883, "degree": "MA/Master", "pace": "Full time", "duration": "12 mesi", "format": "On-Campus", "language": "English", "field": "Communication / Media", "page": "Educations", "url": "https://www.educations.com", "official_url": "https://www.ed.ac.uk/studying/postgraduate/degrees"}, {"program": "International Journalism for Digital Media", "university": "University of Salford", "city": "Manchester", "country": "Regno Unito", "lat": 53.4808, "lon": -2.2426, "degree": "MA/MSc", "pace": "Full time", "duration": "12 mesi", "format": "On-Campus", "language": "English", "field": "Communication / Media", "page": "Educations", "url": "https://www.educations.com", "official_url": "https://www.salford.ac.uk/courses/postgraduate"}, {"program": "Media and Communications", "university": "University of Roehampton London", "city": "London", "country": "Regno Unito", "lat": 51.5072, "lon": -0.1276, "degree": "MA/MSc", "pace": "Full time", "duration": "12 mesi", "format": "On-Campus", "language": "English", "field": "Communication / Media", "page": "Educations", "url": "https://www.educations.com", "official_url": "https://www.roehampton.ac.uk/postgraduate-courses/"}, {"program": "Media Psychology", "university": "University of Salford", "city": "Manchester", "country": "Regno Unito", "lat": 53.4808, "lon": -2.2426, "degree": "MA/MSc", "pace": "Full time", "duration": "12 mesi", "format": "On-Campus", "language": "English", "field": "Communication / Media", "page": "Educations", "url": "https://www.educations.com", "official_url": "https://www.salford.ac.uk/courses/postgraduate"}, {"program": "Editing for TV, Film and Digital Media", "university": "University of Salford", "city": "Manchester", "country": "Regno Unito", "lat": 53.4808, "lon": -2.2426, "degree": "MA/MSc", "pace": "Full time", "duration": "12 mesi", "format": "On-Campus", "language": "English", "field": "Communication / Media", "page": "Educations", "url": "https://www.educations.com", "official_url": "https://www.salford.ac.uk/courses/postgraduate"}, {"program": "Digital Video Production and Marketing", "university": "University of Salford", "city": "Manchester", "country": "Regno Unito", "lat": 53.4808, "lon": -2.2426, "degree": "MA/MSc", "pace": "Full time", "duration": "12 mesi", "format": "On-Campus", "language": "English", "field": "Communication / Media", "page": "Educations", "url": "https://www.educations.com", "official_url": "https://www.salford.ac.uk/courses/postgraduate"}, {"program": "Media Innovation", "university": "Breda University of Applied Sciences", "city": "Breda", "country": "Paesi Bassi", "lat": 51.5719, "lon": 4.7683, "degree": "MA/MSc", "pace": "Full time", "duration": "12 mesi", "format": "On-Campus", "language": "English", "field": "Communication / Media", "page": "Educations", "url": "https://www.educations.com", "official_url": "https://www.buas.nl/en/programmes/master-media-innovation"}, {"program": "Digital Media Practice: Visualisation", "university": "University of Winchester", "city": "Winchester", "country": "Regno Unito", "lat": 51.0629, "lon": -1.316, "degree": "MA/MSc", "pace": "Full time", "duration": "12 mesi", "format": "On-Campus", "language": "English", "field": "Communication / Media", "page": "Educations", "url": "https://www.educations.com", "official_url": "https://www.winchester.ac.uk/study/postgraduate/courses/"}, {"program": "Transdisciplinary New Media", "university": "Paris College of Art", "city": "Paris", "country": "Francia", "lat": 48.8566, "lon": 2.3522, "degree": "MA/MSc", "pace": "Full time", "duration": "12 mesi", "format": "On-Campus", "language": "English", "field": "Communication / Media", "page": "Educations", "url": "https://www.educations.com", "official_url": "https://www.paris.edu/programs/graduate/"}, {"program": "Film and Television Production", "university": "MetFilm School", "city": "London", "country": "Regno Unito", "lat": 51.5072, "lon": -0.1276, "degree": "MA/MSc", "pace": "Full time", "duration": "12 mesi", "format": "On-Campus", "language": "English", "field": "Communication / Media", "page": "Educations", "url": "https://www.educations.com", "official_url": "https://www.metfilmschool.ac.uk/courses/postgraduate/"}, {"program": "Strategic Communication", "university": "Örebro University", "city": "Örebro", "country": "Svezia", "lat": 59.2753, "lon": 15.2134, "degree": "Master", "pace": "Full time", "duration": "12 mesi", "format": "On-Campus", "language": "English", "field": "Communication / Media", "page": "Educations", "official_url": "https://www.oru.se/english/study/master-students/"}, {"program": "Film & Television", "university": "Falmouth University", "city": "Penryn", "country": "Regno Unito", "lat": 50.168, "lon": -5.104, "degree": "Master", "pace": "Full time", "duration": "12 mesi", "format": "On-Campus", "language": "English", "field": "Communication / Media", "page": "Educations", "official_url": "https://www.falmouth.ac.uk/study/postgraduate"}, {"program": "Creative Digital Film Production", "university": "University of Bedfordshire", "city": "Luton", "country": "Regno Unito", "lat": 51.8787, "lon": -0.42, "degree": "Master", "pace": "Full time", "duration": "12 mesi", "format": "On-Campus", "language": "English", "field": "Communication / Media", "page": "Educations", "official_url": "https://www.beds.ac.uk/howtoapply/courses/postgraduate/"}, {"program": "Film and Television Production", "university": "Anglia Ruskin University", "city": "Cambridge", "country": "Regno Unito", "lat": 52.2053, "lon": 0.1218, "degree": "Master", "pace": "Full time", "duration": "12 mesi", "format": "On-Campus", "language": "English", "field": "Communication / Media", "page": "Educations", "official_url": "https://www.aru.ac.uk/study/postgraduate"}];
+const COUNTRY_COUNTS=[{"country": "Austria", "count": 4, "lat": 47.5162, "lon": 14.5501}, {"country": "Belgio", "count": 2, "lat": 50.5039, "lon": 4.4699}, {"country": "Bielorussia", "count": 1, "lat": 53.7098, "lon": 27.9534}, {"country": "Cipro del Nord", "count": 2, "lat": 35.1264, "lon": 33.4299}, {"country": "Croazia", "count": 1, "lat": 45.1, "lon": 15.2}, {"country": "Danimarca", "count": 4, "lat": 56.2639, "lon": 9.5018}, {"country": "Estonia", "count": 1, "lat": 58.5953, "lon": 25.0136}, {"country": "Finlandia", "count": 3, "lat": 61.9241, "lon": 25.7482}, {"country": "Francia", "count": 11, "lat": 46.2276, "lon": 2.2137}, {"country": "Germania", "count": 9, "lat": 51.1657, "lon": 10.4515}, {"country": "Grecia", "count": 3, "lat": 39.0742, "lon": 21.8243}, {"country": "Irlanda", "count": 10, "lat": 50, "lon": 10}, {"country": "Lettonia", "count": 1, "lat": 56.8796, "lon": 24.6032}, {"country": "Lituania", "count": 1, "lat": 55.1694, "lon": 23.8813}, {"country": "Norvegia", "count": 1, "lat": 60.472, "lon": 8.4689}, {"country": "Paesi Bassi", "count": 26, "lat": 52.1326, "lon": 5.2913}, {"country": "Polonia", "count": 3, "lat": 51.9194, "lon": 19.1451}, {"country": "Portogallo", "count": 7, "lat": 39.3999, "lon": -8.2245}, {"country": "Regno Unito", "count": 111, "lat": 55.3781, "lon": -3.436}, {"country": "Repubblica Ceca", "count": 3, "lat": 49.8175, "lon": 15.473}, {"country": "Romania", "count": 2, "lat": 45.9432, "lon": 24.9668},  {"country": "Spagna", "count": 7, "lat": 40.4637, "lon": -3.7492}, {"country": "Svezia", "count": 11, "lat": 60.1282, "lon": 18.6435}, {"country": "Svizzera", "count": 1, "lat": 46.8182, "lon": 8.2275}, {"country": "Turchia", "count": 6, "lat": 38.9637, "lon": 35.2433}, {"country": "Ungheria", "count": 3, "lat": 47.1625, "lon": 19.5033}];
+const TOTAL=233;
+const map=L.map('map',{scrollWheelZoom:true}).setView([51.5,8.5], 4);
+L.tileLayer('https://{s}.basemaps.cartocdn.com/light_nolabels/{z}/{x}/{y}{r}.png',{maxZoom:18,attribution:'&copy; OpenStreetMap contributors'}).addTo(map);
+const layers=L.layerGroup().addTo(map);let mode='program';
+const searchInput=document.getElementById('search'),countrySelect=document.getElementById('country'),degreeSelect=document.getElementById('degree'),durationSelect=document.getElementById('duration'),listEl=document.getElementById('list'),statsEl=document.getElementById('stats'),programMode=document.getElementById('programMode'),countryMode=document.getElementById('countryMode');
+function esc(s){return String(s||'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]))}
+function fill(){[...new Set(PROGRAMS.map(p=>p.country))].sort().forEach(c=>{let o=document.createElement('option');o.value=c;o.textContent=c;countrySelect.appendChild(o)});[...new Set(PROGRAMS.map(p=>p.degree))].sort().forEach(f=>{let o=document.createElement('option');o.value=f;o.textContent=f;degreeSelect.appendChild(o)});[...new Set(PROGRAMS.map(p=>p.duration).filter(Boolean))].sort().forEach(l=>{let o=document.createElement('option');o.value=l;o.textContent=l;durationSelect.appendChild(o)})}
+function matches(p){const q=searchInput.value.trim().toLowerCase(),hay=[p.program,p.university,p.city,p.country,p.degree,p.field,p.language,p.format,p.page].join(' ').toLowerCase();return(!q||hay.includes(q))&&(!countrySelect.value||p.country===countrySelect.value)&&(!degreeSelect.value||p.degree===degreeSelect.value)&&(!durationSelect.value||p.duration===durationSelect.value)}
+function pop(p){return `<div class="popup-title">${esc(p.program)}</div><div class="popup-meta"><b>${esc(p.university)}</b><br>${esc(p.city)}, ${esc(p.country)}<br>${esc(p.degree)} · ${esc(p.duration)} · ${esc(p.format)} · ${esc(p.language)}<br>${esc(p.field)}<br><b></b></div><a class="popup-link" target="_blank" rel="noopener" href="${esc(p.url)}">Apri fonte educations.com</a>`}
+function renderPrograms(){layers.clearLayers();listEl.innerHTML='';const filtered=PROGRAMS.filter(matches);document.getElementById('filteredCount').textContent=filtered.length;statsEl.textContent='';filtered.forEach(p=>{const m=L.marker([p.lat,p.lon]).bindPopup(pop(p)).addTo(layers);const d=document.createElement('div');d.className='item';d.innerHTML=`<div class="program">${esc(p.program)}</div><div class="uni">${esc(p.university)}</div><div class="meta">${esc(p.city)}, ${esc(p.country)} · ${esc(p.degree)} · ${esc(p.duration)}</div><span class="badge">${esc(p.field)}</span><span class="badge">${esc(p.format)}</span>`;d.onclick=()=>{map.setView([p.lat,p.lon],8);m.openPopup()};listEl.appendChild(d)});if(filtered.length)map.fitBounds(L.latLngBounds(filtered.map(p=>[p.lat,p.lon])).pad(.2),{maxZoom:6})}
+function renderCountries(){layers.clearLayers();listEl.innerHTML='';statsEl.textContent='';COUNTRY_COUNTS.forEach(c=>{const circle=L.circle([c.lat,c.lon],{radius:Math.max(7000,Math.sqrt(c.count)*8500),color:'#3461AA',fillColor:'#3461AA',weight:1.5,fillOpacity:.32}).bindPopup(`<div class="popup-title">${esc(c.country)}</div><div class="popup-meta"><b>${c.count}</b> risultati</div>`).addTo(layers);const d=document.createElement('div');d.className='item';d.innerHTML=`<div class="program">${esc(c.country)}</div><div class="meta">${c.count} risultati</div>`;d.onclick=()=>{map.setView([c.lat,c.lon],6);circle.openPopup()};listEl.appendChild(d)});map.fitBounds(L.latLngBounds(COUNTRY_COUNTS.map(c=>[c.lat,c.lon])).pad(.25),{maxZoom:5})}
+function render(){mode==='program'?renderPrograms():renderCountries()}programMode.onclick=()=>{mode='program';programMode.classList.add('active');countryMode.classList.remove('active');render()};countryMode.onclick=()=>{mode='country';countryMode.classList.add('active');programMode.classList.remove('active');render()};[searchInput,countrySelect,degreeSelect,durationSelect].forEach(e=>e.addEventListener('input',render));fill();render();
+</script>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  if (typeof L === 'undefined') return;
+
+  let enhancedCountryLayer = null;
+
+  function clearEnhancedCountryLayer(){
+    if (enhancedCountryLayer && typeof map !== 'undefined') {
+      enhancedCountryLayer.clearLayers();
+      map.removeLayer(enhancedCountryLayer);
+      enhancedCountryLayer = null;
+    }
+  }
+
+  function drawEnhancedCountries(){
+    if (typeof COUNTRY_COUNTS === 'undefined' || typeof map === 'undefined') return;
+
+    clearEnhancedCountryLayer();
+    enhancedCountryLayer = L.layerGroup().addTo(map);
+
+    const maxCount = Math.max(...COUNTRY_COUNTS.map(c => c.count || 0), 1);
+
+    COUNTRY_COUNTS.forEach(c => {
+      const r = 18 + ((c.count || 0) / maxCount) * 34;
+
+      const circle = L.circleMarker([c.lat, c.lon], {
+        radius: r,
+        color: '#1C355D',
+        weight: 2,
+        fillColor: '#3461AA',
+        fillOpacity: 0.88,
+        opacity: 1
+      }).bindPopup(`<div class="popup-title">${c.country}</div><div class="popup-meta">${c.count} corsi</div>`);
+
+      const label = L.marker([c.lat, c.lon], {
+        interactive: false,
+        icon: L.divIcon({
+          className: 'country-count-label',
+          html: `<div style="line-height:40px;">${c.count}</div>`,
+          iconSize: [40, 40],
+          iconAnchor: [20, 20]
+        })
+      });
+
+      enhancedCountryLayer.addLayer(circle);
+      enhancedCountryLayer.addLayer(label);
+    });
+  }
+
+  const countryBtn = document.getElementById('countryMode');
+  const programBtn = document.getElementById('programMode');
+
+  if (countryBtn) {
+    countryBtn.addEventListener('click', () => {
+      setTimeout(drawEnhancedCountries, 80);
+    });
+  }
+
+  if (programBtn) {
+    programBtn.addEventListener('click', () => {
+      setTimeout(clearEnhancedCountryLayer, 80);
+    });
+  }
+
+  // On first load, ensure labels are absent unless the Paesi tab is already active.
+  setTimeout(() => {
+    if (countryBtn && countryBtn.classList.contains('active')) drawEnhancedCountries();
+    else clearEnhancedCountryLayer();
+  }, 150);
+});
+</script>
+
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  if (typeof L === 'undefined' || typeof map === 'undefined') return;
+
+  // Rimuove qualunque basemap raster: niente strade, città o confini regionali.
+  map.eachLayer(layer => {
+    if (layer instanceof L.TileLayer) map.removeLayer(layer);
+  });
+
+  const italyNames = {
+    "Albania":"Albania","Andorra":"Andorra","Armenia":"Armenia","Austria":"Austria",
+    "Azerbaijan":"Azerbaigian","Belarus":"Bielorussia","Belgium":"Belgio",
+    "Bosnia and Herzegovina":"Bosnia ed Erzegovina","Bulgaria":"Bulgaria",
+    "Croatia":"Croazia","Cyprus":"Cipro","Czech Republic":"Repubblica Ceca",
+    "Denmark":"Danimarca","Estonia":"Estonia","Finland":"Finlandia","France":"Francia",
+    "Georgia":"Georgia","Germany":"Germania","Greece":"Grecia","Hungary":"Ungheria",
+    "Iceland":"Islanda","Ireland":"Irlanda","Italy":"Italia","Kosovo":"Kosovo",
+    "Latvia":"Lettonia","Lithuania":"Lituania","Luxembourg":"Lussemburgo",
+    "Macedonia":"Macedonia del Nord","Malta":"Malta","Moldova":"Moldavia",
+    "Montenegro":"Montenegro","Netherlands":"Paesi Bassi","Norway":"Norvegia",
+    "Poland":"Polonia","Portugal":"Portogallo","Romania":"Romania",
+    "Serbia":"Serbia","Slovakia":"Slovacchia","Slovenia":"Slovenia","Spain":"Spagna",
+    "Sweden":"Svezia","Switzerland":"Svizzera","Turkey":"Turchia","Ukraine":"Ucraina",
+    "United Kingdom":"Regno Unito"
+  };
+
+  const showNames = new Set(Object.keys(italyNames));
+  const europeBounds = L.latLngBounds([34, -25], [72, 45]);
+
+  fetch('https://cdn.jsdelivr.net/gh/johan/world.geo.json@master/countries.geo.json')
+    .then(r => r.json())
+    .then(geo => {
+      const countryLayer = L.geoJSON(geo, {
+        filter: feature => {
+          const name = feature.properties && feature.properties.name;
+          if (!showNames.has(name)) return false;
+          const b = L.geoJSON(feature).getBounds();
+          return europeBounds.intersects(b);
+        },
+        style: feature => ({
+          className: feature && feature.properties && feature.properties.name === 'Italy' ? 'country-italy' : 'country-land',
+          fillColor: feature && feature.properties && feature.properties.name === 'Italy' ? '#C9CDD1' : '#E0E2E3',
+          fillOpacity: 1,
+          color: '#FFFFFF',
+          weight: 1.25,
+          opacity: 1
+        }),
+        interactive:false
+      }).addTo(map);
+
+      countryLayer.bringToBack();
+
+      countryLayer.eachLayer(layer => {
+        const name = layer.feature.properties.name;
+        const label = italyNames[name] || name;
+        let center = layer.getBounds().getCenter();
+        if (name === 'Russia') center = L.latLng(57.8, 37.6);
+
+        L.marker(center, {
+          interactive:false,
+          icon:L.divIcon({
+            className:'country-name-it',
+            html:`<div>${label}</div>`,
+            iconSize:[110,22],
+            iconAnchor:[55,11]
+          })
+        }).addTo(map);
+      });
+    })
+    .catch(() => {
+      document.getElementById('map').style.background = '#FFFFFF';
+    });
+});
+</script>
+
+
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  if (typeof L === 'undefined' || typeof map === 'undefined') return;
+
+  function universityNameFromPopup(layer){
+    if (!layer.getPopup || !layer.getPopup()) return null;
+    const html = layer.getPopup().getContent();
+    const tmp = document.createElement('div');
+    tmp.innerHTML = html;
+    const text = tmp.textContent || '';
+    const lines = text.split(/\n|·|\|/).map(s => s.trim()).filter(Boolean);
+    const probableCity = lines.find(s => !/university|universit|school|college|sciences po|ucl|lse|institut|faculty|academy|hochschule|universidad|université/i.test(s) && s.length < 40);
+    if (probableCity) return probableCity;
+    const probable = lines.find(s =>
+      /university|universit|school|college|sciences po|ucl|lse|institut|faculty|academy|hochschule|universidad|université/i.test(s)
+    );
+    return probable || lines[1] || null;
+  }
+
+  function addHoverTooltips(){
+    map.eachLayer(layer => {
+      if (!(layer instanceof L.Marker || layer instanceof L.CircleMarker)) return;
+      if (layer.getTooltip && layer.getTooltip()) return;
+
+      let name = null;
+
+      if (layer.options && layer.options.programData && layer.options.programData.city) {
+        name = layer.options.programData.city;
+      } else {
+        name = universityNameFromPopup(layer);
+      }
+
+      if (!name) return;
+
+      layer.bindTooltip(name, {
+        permanent:false,
+        direction:'right',
+        offset:[10,0],
+        opacity:.95,
+        className:'university-hover-label',
+        sticky:true
+      });
+    });
+  }
+
+  const css = document.createElement('style');
+  css.textContent = `
+    .university-hover-label{
+      background:rgba(255,255,255,.92);
+      border:1px solid rgba(208,216,229,.9);
+      border-radius:6px;
+      box-shadow:0 3px 10px rgba(23,38,66,.14);
+      color:#1C355D;
+      font-family:'Rubik',sans-serif;
+      font-size:11px;
+      font-weight:600;
+      padding:4px 7px;
+    }
+  `;
+  document.head.appendChild(css);
+
+  setTimeout(addHoverTooltips, 500);
+
+  const observer = new MutationObserver(() => setTimeout(addHoverTooltips, 120));
+  observer.observe(document.getElementById('map'), {childList:true, subtree:true});
+});
+</script>
+
+
+
+
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  if (typeof PROGRAMS === 'undefined' || typeof L === 'undefined' || typeof map === 'undefined') return;
+
+  const DATA = PROGRAMS.slice();
+  const keywordSelect = document.getElementById('keyword');
+  const searchInput = document.getElementById('search');
+  const countrySelect = document.getElementById('country');
+  const degreeSelect = document.getElementById('degree');
+  const durationSelect = document.getElementById('duration');
+  const listEl = document.getElementById('list') || document.querySelector('.list') || document.querySelector('.results');
+  const filteredCountEl = document.getElementById('filteredCount');
+  const programBtn = document.getElementById('programMode');
+  const countryBtn = document.getElementById('countryMode');
+
+  let syncedMarkerLayer = null;
+
+  const STOP = new Set(['and','the','for','with','of','in','to','a','an','by','on','at','from','ma','msc','master','programme','program','degree','studies','research']);
+  const PREFERRED = ['communication','media','journalism','digital','strategic','political','intercultural','public relations','corporate','social media','science','health','culture','society','film','television','broadcast','production','data','creative','pr'];
+
+  function titleCase(s){
+    return s.replace(/\w\S*/g, t => t.charAt(0).toUpperCase() + t.slice(1).toLowerCase());
+  }
+
+  function populateKeywords(){
+    if (!keywordSelect || keywordSelect.dataset.ready === '1') return;
+    const counts = new Map();
+
+    DATA.forEach(p => {
+      const name = (p.program || '').toLowerCase();
+      PREFERRED.forEach(k => { if (name.includes(k)) counts.set(k, (counts.get(k) || 0) + 1); });
+      name.replace(/[^\p{L}\p{N}\s]/gu, ' ').split(/\s+/)
+        .filter(w => w.length > 3 && !STOP.has(w))
+        .forEach(w => counts.set(w, (counts.get(w) || 0) + 1));
+    });
+
+    const existing = new Set([...keywordSelect.options].map(o => o.value));
+    [...counts.entries()]
+      .filter(([k,v]) => v >= 3)
+      .sort((a,b) => b[1] - a[1])
+      .slice(0, 28)
+      .forEach(([k]) => {
+        if (existing.has(k)) return;
+        const opt = document.createElement('option');
+        opt.value = k;
+        opt.textContent = titleCase(k);
+        keywordSelect.appendChild(opt);
+      });
+
+    keywordSelect.dataset.ready = '1';
+  }
+
+  function filteredPrograms(){
+    const q = searchInput ? searchInput.value.trim().toLowerCase() : '';
+    const country = countrySelect ? countrySelect.value : '';
+    const degree = degreeSelect ? degreeSelect.value : '';
+    const duration = durationSelect ? durationSelect.value : '';
+    const kw = keywordSelect ? keywordSelect.value.trim().toLowerCase() : '';
+
+    return DATA.filter(p => {
+      const hay = [
+        p.program || '', p.university || '', p.city || '', p.country || '',
+        p.degree || '', p.duration || '', p.field || ''
+      ].join(' ').toLowerCase();
+
+      if (q && !hay.includes(q)) return false;
+      if (country && p.country !== country) return false;
+      if (degree && p.degree !== degree) return false;
+      if (duration && p.duration !== duration) return false;
+      if (kw && !(p.program || '').toLowerCase().includes(kw)) return false;
+      return true;
+    });
+  }
+
+  function clearProgramMarkers(){
+    if (syncedMarkerLayer) {
+      syncedMarkerLayer.clearLayers();
+      map.removeLayer(syncedMarkerLayer);
+      syncedMarkerLayer = null;
+    }
+  }
+
+  function popupHtml(p){
+    const escLocal = (s) => String(s ?? '').replace(/[&<>"']/g, ch => ({
+      '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+    }[ch]));
+    const loc = [p.city, p.country].filter(Boolean).join(' • ');
+    const degree = p.degree || '';
+    const duration = p.duration || '';
+    return `
+      <div class="popup-card">
+        <div class="program">${escLocal(p.program || '')}</div>
+        <div class="uni">${escLocal(p.university || '')}</div>
+        <div class="course-pills">
+          ${loc ? `<span class="pill-location">${escLocal(loc)}</span>` : ''}
+          ${degree ? `<span class="pill-type">${escLocal(degree)}</span>` : ''}
+          ${duration ? `<span class="pill-duration">${escLocal(duration)}</span>` : ''}
+        </div>
+      </div>
+    `;
+  }
+
+  function drawProgramMarkers(rows){
+    clearProgramMarkers();
+
+    if (countryBtn && countryBtn.classList.contains('active')) return;
+
+    syncedMarkerLayer = L.layerGroup().addTo(map);
+
+    rows.forEach(p => {
+      const lat = Number(p.lat), lon = Number(p.lon);
+      if (!Number.isFinite(lat) || !Number.isFinite(lon)) return;
+
+      const marker = L.marker([lat, lon]);
+
+      marker.bindPopup(popupHtml(p));
+      marker.bindTooltip(p.university || '', {
+        permanent:false,
+        direction:'right',
+        offset:[12,0],
+        opacity:.98,
+        className:'university-hover-label stable-hover-label',
+        sticky:false,
+        interactive:false
+      });
+
+      syncedMarkerLayer.addLayer(marker);
+    });
+  }
+
+  function renderList(rows){
+    if (!listEl) return;
+
+    listEl.innerHTML = rows.map(p => `
+      <div class="item" title="${escapeHtml(p.university || '')}">
+        <b>${escapeHtml(p.program || '')}</b>
+        <span>${escapeHtml(p.university || '')}</span>
+        <small>${escapeHtml([p.city, p.country].filter(Boolean).join(', '))}</small>
+        <small>${escapeHtml([p.degree, p.duration].filter(Boolean).join(' • '))}</small>
+      </div>
+    `).join('');
+  }
+
+  function escapeHtml(s){
+    return String(s).replace(/[&<>"']/g, ch => ({
+      '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+    }[ch]));
+  }
+
+  function sync(){
+    if (countryBtn && countryBtn.classList.contains('active')) {
+      clearProgramMarkers();
+      return;
+    }
+
+    const rows = filteredPrograms();
+    if (filteredCountEl) filteredCountEl.textContent = rows.length;
+    renderList(rows);
+    drawProgramMarkers(rows);
+  }
+
+  // Disattivo eventuali marker creati dal render originale, così elenco e pin sono sempre 1:1.
+  map.eachLayer(layer => {
+    if (layer instanceof L.Marker || layer instanceof L.CircleMarker) {
+      if (!(layer.options && layer.options.interactive === false)) map.removeLayer(layer);
+    }
+  });
+
+  populateKeywords();
+
+  [searchInput, countrySelect, degreeSelect, durationSelect, keywordSelect].forEach(el => {
+    if (!el) return;
+    el.addEventListener('input', sync);
+    el.addEventListener('change', sync);
+  });
+
+  if (programBtn) programBtn.addEventListener('click', () => setTimeout(sync, 120));
+  if (countryBtn) countryBtn.addEventListener('click', () => setTimeout(clearProgramMarkers, 80));
+
+  setTimeout(sync, 300);
+});
+</script>
+
+
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  if (typeof L === 'undefined' || typeof map === 'undefined' || typeof PROGRAMS === 'undefined') return;
+
+  function keyCoord(p){
+    const lat = Number(p.lat), lon = Number(p.lon);
+    if (!Number.isFinite(lat) || !Number.isFinite(lon)) return null;
+    return `${lat.toFixed(5)}|${lon.toFixed(5)}`;
+  }
+
+  function offsetLatLng(lat, lon, index, total){
+    if (total <= 1) return [lat, lon];
+
+    const angle = (Math.PI * 2 * index) / total;
+    const radius = 0.0028 + Math.min(total, 8) * 0.00022; // ~250-420 m visually
+    const latOffset = Math.sin(angle) * radius;
+    const lonOffset = Math.cos(angle) * radius / Math.max(Math.cos(lat * Math.PI / 180), 0.35);
+
+    return [lat + latOffset, lon + lonOffset];
+  }
+
+  function collectMarkerData(layer){
+    if (!(layer instanceof L.Marker)) return null;
+    if (layer.options && layer.options.interactive === false) return null;
+
+    if (layer.options && layer.options.programData) return layer.options.programData;
+
+    if (layer.getPopup && layer.getPopup()) {
+      const tmp = document.createElement('div');
+      tmp.innerHTML = layer.getPopup().getContent();
+      const txt = tmp.textContent || '';
+
+      return PROGRAMS.find(p =>
+        txt.includes(p.program || '') &&
+        txt.includes(p.university || '') &&
+        txt.includes(p.city || '')
+      ) || PROGRAMS.find(p =>
+        txt.includes(p.program || '') &&
+        txt.includes(p.university || '')
+      );
+    }
+
+    return null;
+  }
+
+  function separateOverlappingPins(){
+    const groups = new Map();
+
+    map.eachLayer(layer => {
+      const p = collectMarkerData(layer);
+      if (!p) return;
+
+      const key = keyCoord(p);
+      if (!key) return;
+
+      if (!groups.has(key)) groups.set(key, []);
+      groups.get(key).push({layer, p});
+    });
+
+    groups.forEach(items => {
+      if (items.length <= 1) return;
+
+      items.forEach((item, i) => {
+        const lat = Number(item.p.lat), lon = Number(item.p.lon);
+        const [newLat, newLon] = offsetLatLng(lat, lon, i, items.length);
+        item.layer.setLatLng([newLat, newLon]);
+        item.layer.options.originalLatLng = [lat, lon];
+        item.layer.options.programData = item.p;
+      });
+    });
+  }
+
+  function patchMapSetViewForCards(){
+    if (map.__offsetSetViewPatched) return;
+    map.__offsetSetViewPatched = true;
+
+    const originalSetView = map.setView.bind(map);
+    map.setView = function(center, zoom, options){
+      if (Array.isArray(center) && typeof PROGRAMS !== 'undefined') {
+        const lat = Number(center[0]), lon = Number(center[1]);
+        const matchMarkers = [];
+        map.eachLayer(layer => {
+          if (!(layer instanceof L.Marker)) return;
+          const p = layer.options && layer.options.programData;
+          if (!p) return;
+          if (Math.abs(Number(p.lat) - lat) < 0.00001 && Math.abs(Number(p.lon) - lon) < 0.00001) {
+            matchMarkers.push(layer);
+          }
+        });
+        if (matchMarkers.length) {
+          const ll = matchMarkers[0].getLatLng();
+          return originalSetView([ll.lat, ll.lng], zoom, options);
+        }
+      }
+      return originalSetView(center, zoom, options);
+    };
+  }
+
+  setTimeout(() => {
+    separateOverlappingPins();
+    patchMapSetViewForCards();
+  }, 700);
+
+  const list = document.getElementById('list') || document.querySelector('.list');
+  if (list) {
+    new MutationObserver(() => setTimeout(separateOverlappingPins, 180)).observe(list, {childList:true, subtree:true});
+  }
+
+  ['search','country','degree','duration','keyword','programMode'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) {
+      el.addEventListener('input', () => setTimeout(separateOverlappingPins, 220));
+      el.addEventListener('change', () => setTimeout(separateOverlappingPins, 220));
+      el.addEventListener('click', () => setTimeout(separateOverlappingPins, 220));
+    }
+  });
+});
+</script>
+
+
+
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  if (typeof map === 'undefined') return;
+  setTimeout(() => {
+    const targetZoom = Math.max(map.getZoom(), 4);
+    map.setZoom(targetZoom);
+  }, 350);
+});
+</script>
+
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  if (typeof PROGRAMS === 'undefined') return;
+  const listEl = document.getElementById('list') || document.querySelector('.list');
+  const filteredCountEl = document.getElementById('filteredCount');
+
+  function esc(s){
+    return String(s ?? '').replace(/[&<>"']/g, ch => ({
+      '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+    }[ch]));
+  }
+
+  function titleHtml(p){
+    const title = esc(p.program || '');
+    return p.official_url ? `<a href="${esc(p.official_url)}" target="_blank" rel="noopener noreferrer">${title}</a>` : title;
+  }
+
+  function filteredRows(){
+    const q = (document.getElementById('search')?.value || '').trim().toLowerCase();
+    const country = document.getElementById('country')?.value || '';
+    const degree = document.getElementById('degree')?.value || '';
+    const duration = document.getElementById('duration')?.value || '';
+    const kw = (document.getElementById('keyword')?.value || '').trim().toLowerCase();
+    return PROGRAMS.filter(p => {
+      const hay = [p.program,p.university,p.city,p.country,p.degree,p.duration,p.field].join(' ').toLowerCase();
+      if (q && !hay.includes(q)) return false;
+      if (country && p.country !== country) return false;
+      if (degree && p.degree !== degree) return false;
+      if (duration && p.duration !== duration) return false;
+      if (kw && !(p.program || '').toLowerCase().includes(kw)) return false;
+      return true;
+    });
+  }
+
+  function renderCardsWithLinks(){
+    if (!listEl) return;
+    const rows = filteredRows();
+    if (filteredCountEl) filteredCountEl.textContent = rows.length;
+    listEl.innerHTML = rows.map((p, i) => {
+      const loc = [p.city, p.country].filter(Boolean).join(' • ');
+      return `<div class="item" data-row-index="${i}" title="${esc(p.university || '')}">
+        <div class="program">${titleHtml(p)}</div>
+        <div class="uni">${esc(p.university || '')}</div>
+        <div class="course-pills">
+          ${loc ? `<span class="pill-location">${esc(loc)}</span>` : ''}
+          ${p.degree ? `<span class="pill-type">${esc(p.degree)}</span>` : ''}
+          ${p.duration ? `<span class="pill-duration">${esc(p.duration)}</span>` : ''}
+        </div>
+      </div>`;
+    }).join('');
+  }
+
+  function popupCard(p){
+    const loc = [p.city, p.country].filter(Boolean).join(' • ');
+    return `<div class="popup-card">
+      <div class="program">${titleHtml(p)}</div>
+      <div class="uni">${esc(p.university || '')}</div>
+      <div class="course-pills">
+        ${loc ? `<span class="pill-location">${esc(loc)}</span>` : ''}
+        ${p.degree ? `<span class="pill-type">${esc(p.degree)}</span>` : ''}
+        ${p.duration ? `<span class="pill-duration">${esc(p.duration)}</span>` : ''}
+      </div>
+    </div>`;
+  }
+
+  function rebindPopups(){
+    if (typeof L === 'undefined' || typeof map === 'undefined') return;
+    map.eachLayer(layer => {
+      if (!(layer instanceof L.Marker) || !layer.bindPopup) return;
+      let p = layer.options && layer.options.programData;
+      if (!p && layer.getPopup && layer.getPopup()) {
+        const tmp = document.createElement('div');
+        tmp.innerHTML = layer.getPopup().getContent();
+        const text = tmp.textContent || '';
+        p = PROGRAMS.find(x => text.includes(x.program || '') && text.includes(x.university || ''));
+      }
+      if (!p) return;
+      layer.options.programData = p;
+      layer.bindPopup(popupCard(p), {maxWidth:320, className:'course-popup'});
+    });
+  }
+
+  const run = () => { renderCardsWithLinks(); setTimeout(rebindPopups, 200); };
+  ['search','country','degree','duration','keyword','programMode'].forEach(id => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.addEventListener('input', () => setTimeout(run, 60));
+    el.addEventListener('change', () => setTimeout(run, 60));
+    el.addEventListener('click', () => setTimeout(run, 120));
+  });
+
+  setTimeout(run, 100);
+  setTimeout(run, 600);
+  setTimeout(rebindPopups, 1400);
+});
+</script>
+
+</body></html>
